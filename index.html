@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shortcut Key Image Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-header">
+    <h1>Shortcut Key Image Creator</h1>
+    <p class="page-copy">
+      A static tool for building tutorial-friendly keyboard shortcut visuals.
+    </p>
+  </div>
+
+  <div class="site-shell">
+    <aside class="panel controls-panel">
+      <div class="panel-heading">
+        <h2>Select style</h2>
+      </div>
+
+      <section class="control-group">
+        <h2>Capture Mode</h2>
+        <div class="segmented-control" aria-label="Shortcut entry mode">
+          <button type="button" class="segment is-active" data-mode-button="auto" aria-pressed="true">Auto Detect</button>
+          <button type="button" class="segment" data-mode-button="manual" aria-pressed="false">Manual</button>
+        </div>
+        <div class="manual-entry is-hidden" data-manual-entry>
+          <label class="field" for="manual-shortcut">
+            <span>Manual Shortcut</span>
+            <input
+              id="manual-shortcut"
+              type="text"
+              placeholder="Example: Ctrl+Shift+P"
+              disabled
+            >
+          </label>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Display</h2>
+        <label class="field">
+          <span>Theme</span>
+          <select disabled>
+            <option>Light</option>
+            <option>Dark</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Font</span>
+          <select disabled>
+            <option>Manrope</option>
+            <option>IBM Plex Sans</option>
+            <option>Fira Sans</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Platform Style</span>
+          <select disabled>
+            <option>Windows / Linux</option>
+            <option>macOS</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="control-group">
+        <h2>Key Cap Styling</h2>
+        <label class="field">
+          <span>Cap Style</span>
+          <select disabled>
+            <option>Soft</option>
+            <option>Flat</option>
+            <option>Outline</option>
+          </select>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" checked disabled>
+          <span>Show + between keys</span>
+        </label>
+      </section>
+
+      <section class="control-group">
+        <h2>Size</h2>
+        <label class="field" for="image-size">
+          <span class="range-label">
+            <span>Image Size</span>
+            <output for="image-size">100%</output>
+          </span>
+          <input
+            id="image-size"
+            class="range-input"
+            type="range"
+            min="50"
+            max="150"
+            value="100"
+            step="5"
+            disabled
+          >
+        </label>
+      </section>
+    </aside>
+
+    <main class="panel preview-panel">
+      <div class="preview-header">
+        <h2>Live Preview</h2>
+      </div>
+
+      <div class="preview-stage">
+        <div class="shortcut-card" data-theme="light" data-cap-style="soft">
+          <p class="preview-label">Example Shortcut</p>
+          <div class="shortcut-preview" aria-label="Shortcut preview">
+            <span class="keycap">Ctrl</span>
+            <span class="separator">+</span>
+            <span class="keycap">Shift</span>
+            <span class="separator">+</span>
+            <span class="keycap keycap-wide">P</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="export-button" disabled>Export Transparent PNG</button>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -15,3 +15,21 @@ Everything runs entirely in the browser with no backend.
 - Adjustable image size
 - Multiple CSS-based key-cap styles
 - Transparent PNG export
+
+## Project Structure
+
+- `index.html`: Main page structure and controls
+- `styles.css`: Layout, theme variables, and key-cap styling
+- `app.js`: Small interactive behaviors and future application state
+
+## Running Locally
+
+Because this is a static site, you can open `index.html` directly in a browser.
+
+If you prefer a local server, you can use any simple static server, for example:
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
