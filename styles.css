@@ -262,6 +262,11 @@ select,
   gap: 0.7rem;
 }
 
+.empty-preview {
+  color: var(--text-soft);
+  font-size: 1rem;
+}
+
 .keycap {
   min-width: 3.3rem;
   padding: 0.8rem 1rem;

@@ -11,6 +11,132 @@ const appState = {
 const modeButtons = document.querySelectorAll("[data-mode-button]");
 const manualEntry = document.querySelector("[data-manual-entry]");
 const manualInput = document.querySelector("#manual-shortcut");
+const previewLabel = document.querySelector("[data-preview-label]");
+const shortcutPreview = document.querySelector("[data-shortcut-preview]");
+const modifierKeys = {
+  Ctrl: true,
+  Shift: true,
+  Alt: true,
+  Win: true,
+  Meta: true,
+  Cmd: true,
+  Command: true,
+  Option: true,
+};
+
+function normalizeDeadKey(code) {
+  const deadKeyMap = {
+    Backquote: "`",
+    BracketLeft: "^",
+    BracketRight: "~",
+    Quote: "'",
+  };
+
+  return deadKeyMap[code] || "Accent";
+}
+
+function normalizeKey(event) {
+  var key = event.key;
+  const keyMap = {
+    Control: "Ctrl",
+    Meta: "Win",
+    Alt: "Alt",
+    Shift: "Shift",
+    Escape: "Esc",
+    " ": "Space",
+    ArrowUp: "Up",
+    ArrowDown: "Down",
+    ArrowLeft: "Left",
+    ArrowRight: "Right",
+  };
+
+  if (keyMap[key]) {
+    return keyMap[key];
+  }
+
+  if (key === "Dead") {
+    return normalizeDeadKey(event.code);
+  }
+
+  if (key.length === 1) {
+    return key.toUpperCase();
+  }
+
+  return key;
+}
+
+function parseManualShortcut(value) {
+  return value
+    .split("+")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function isModifierKey(key) {
+  return !!modifierKeys[key];
+}
+
+function buildAutoShortcut(nextKey) {
+  var currentKeys = appState.shortcut.slice();
+  var modifierCount = 0;
+  var hasRegularKey = false;
+  var i;
+
+  for (i = 0; i < currentKeys.length; i += 1) {
+    if (isModifierKey(currentKeys[i])) {
+      modifierCount += 1;
+    } else {
+      hasRegularKey = true;
+    }
+  }
+
+  if (isModifierKey(nextKey)) {
+    if (hasRegularKey || modifierCount >= 2) {
+      return [nextKey];
+    }
+
+    if (currentKeys.indexOf(nextKey) !== -1) {
+      return [nextKey];
+    }
+
+    currentKeys.push(nextKey);
+    return currentKeys;
+  }
+
+  if (hasRegularKey) {
+    currentKeys = currentKeys.filter(isModifierKey);
+  }
+
+  return currentKeys.concat(nextKey);
+}
+
+function renderShortcut() {
+  shortcutPreview.replaceChildren();
+
+  if (appState.shortcut.length === 0) {
+    const emptyState = document.createElement("span");
+    emptyState.className = "empty-preview";
+    emptyState.textContent = appState.mode === "manual"
+      ? "Type a shortcut to preview it."
+      : "Press keys to build a shortcut.";
+    shortcutPreview.append(emptyState);
+    return;
+  }
+
+  appState.shortcut.forEach((key, index) => {
+    if (index > 0) {
+      const separator = document.createElement("span");
+      separator.className = "separator";
+      separator.textContent = "+";
+      shortcutPreview.append(separator);
+    }
+
+    const keycap = document.createElement("span");
+    keycap.className = `keycap${key.length > 1 ? " keycap-wide" : ""}`;
+    keycap.textContent = key;
+    shortcutPreview.append(keycap);
+  });
+}
 
 function renderMode() {
   modeButtons.forEach((button) => {
@@ -22,6 +148,15 @@ function renderMode() {
   const isManual = appState.mode === "manual";
   manualEntry.classList.toggle("is-hidden", !isManual);
   manualInput.disabled = !isManual;
+  previewLabel.textContent = isManual ? "Manual Preview" : "Auto Detect Preview";
+
+  if (isManual) {
+    appState.shortcut = parseManualShortcut(manualInput.value);
+  } else if (appState.shortcut.length === 0) {
+    appState.shortcut = ["Ctrl", "Shift", "P"];
+  }
+
+  renderShortcut();
 }
 
 modeButtons.forEach((button) => {
@@ -29,6 +164,48 @@ modeButtons.forEach((button) => {
     appState.mode = button.dataset.modeButton;
     renderMode();
   });
+});
+
+manualInput.addEventListener("input", (event) => {
+  if (appState.mode !== "manual") {
+    return;
+  }
+
+  appState.shortcut = parseManualShortcut(event.target.value);
+  renderShortcut();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (appState.mode !== "auto") {
+    return;
+  }
+
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+    return;
+  }
+
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    appState.shortcut = appState.shortcut.slice(0, -1);
+    renderShortcut();
+    return;
+  }
+
+  if (event.key === "Escape") {
+    appState.shortcut = [];
+    renderShortcut();
+    return;
+  }
+
+  const normalizedKey = normalizeKey(event);
+
+  if (!normalizedKey) {
+    return;
+  }
+
+  event.preventDefault();
+  appState.shortcut = buildAutoShortcut(normalizedKey);
+  renderShortcut();
 });
 
 renderMode();
