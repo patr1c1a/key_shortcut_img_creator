@@ -46,9 +46,9 @@
         <h2>Display</h2>
         <label class="field">
           <span>Theme</span>
-          <select disabled>
-            <option>Light</option>
-            <option>Dark</option>
+          <select data-theme-select>
+            <option value="light" selected>Light</option>
+            <option value="dark">Dark</option>
           </select>
         </label>
         <label class="field">
@@ -111,7 +111,7 @@
       </div>
 
       <div class="preview-stage">
-        <div class="shortcut-card" data-theme="light" data-cap-style="soft">
+        <div class="shortcut-card" data-theme="light" data-cap-style="soft" data-shortcut-card>
           <p class="preview-label" data-preview-label>Auto Detect Preview</p>
           <div class="shortcut-preview" aria-label="Shortcut preview" data-shortcut-preview></div>
         </div>

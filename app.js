@@ -13,6 +13,8 @@ const manualEntry = document.querySelector("[data-manual-entry]");
 const manualInput = document.querySelector("#manual-shortcut");
 const previewLabel = document.querySelector("[data-preview-label]");
 const shortcutPreview = document.querySelector("[data-shortcut-preview]");
+const shortcutCard = document.querySelector("[data-shortcut-card]");
+const themeSelect = document.querySelector("[data-theme-select]");
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -138,6 +140,11 @@ function renderShortcut() {
   });
 }
 
+function renderTheme() {
+  shortcutCard.setAttribute("data-theme", appState.theme);
+  themeSelect.value = appState.theme;
+}
+
 function renderMode() {
   modeButtons.forEach((button) => {
     const isActive = button.dataset.modeButton === appState.mode;
@@ -175,6 +182,11 @@ manualInput.addEventListener("input", (event) => {
   renderShortcut();
 });
 
+themeSelect.addEventListener("change", function (event) {
+  appState.theme = event.target.value;
+  renderTheme();
+});
+
 document.addEventListener("keydown", (event) => {
   if (appState.mode !== "auto") {
     return;
@@ -208,4 +220,5 @@ document.addEventListener("keydown", (event) => {
   renderShortcut();
 });
 
+renderTheme();
 renderMode();
