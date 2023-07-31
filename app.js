@@ -15,6 +15,7 @@ const previewLabel = document.querySelector("[data-preview-label]");
 const shortcutPreview = document.querySelector("[data-shortcut-preview]");
 const shortcutCard = document.querySelector("[data-shortcut-card]");
 const themeSelect = document.querySelector("[data-theme-select]");
+const fontSelect = document.querySelector("[data-font-select]");
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -145,6 +146,11 @@ function renderTheme() {
   themeSelect.value = appState.theme;
 }
 
+function renderFont() {
+  shortcutCard.style.fontFamily = '"' + appState.font + '", sans-serif';
+  fontSelect.value = appState.font;
+}
+
 function renderMode() {
   modeButtons.forEach((button) => {
     const isActive = button.dataset.modeButton === appState.mode;
@@ -187,6 +193,11 @@ themeSelect.addEventListener("change", function (event) {
   renderTheme();
 });
 
+fontSelect.addEventListener("change", function (event) {
+  appState.font = event.target.value;
+  renderFont();
+});
+
 document.addEventListener("keydown", (event) => {
   if (appState.mode !== "auto") {
     return;
@@ -221,4 +232,5 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderTheme();
+renderFont();
 renderMode();
