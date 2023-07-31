@@ -147,7 +147,7 @@ function renderTheme() {
 }
 
 function renderFont() {
-  shortcutCard.style.fontFamily = '"' + appState.font + '", sans-serif';
+  shortcutPreview.style.fontFamily = '"' + appState.font + '", sans-serif';
   fontSelect.value = appState.font;
 }
 
