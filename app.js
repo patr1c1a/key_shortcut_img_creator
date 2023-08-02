@@ -9,6 +9,7 @@ const appState = {
 };
 
 const modeButtons = document.querySelectorAll("[data-mode-button]");
+const autoEntry = document.querySelector("[data-auto-entry]");
 const manualEntry = document.querySelector("[data-manual-entry]");
 const manualInput = document.querySelector("#manual-shortcut");
 const previewLabel = document.querySelector("[data-preview-label]");
@@ -124,7 +125,7 @@ function getDisplayKey(key) {
     Win: "Win",
     Meta: "Win",
     Cmd: "Win",
-    Command: "Win",
+    Command: "Win"
   };
   var macLabels = {
     Control: "Control",
@@ -135,27 +136,31 @@ function getDisplayKey(key) {
     Win: "Command",
     Meta: "Command",
     Cmd: "Command",
-    Command: "Command",
+    Command: "Command"
   };
   var macSymbolLabels = {
-    Control: "⌃",
-    Ctrl: "⌃",
-    Alt: "⌥",
-    Option: "⌥",
-    Shift: "⇧",
-    Win: "⌘",
-    Meta: "⌘",
-    Cmd: "⌘",
-    Command: "⌘",
-    Backspace: "⌫",
-    Delete: "⌦",
-    Enter: "↩",
-    Escape: "⎋",
-    Up: "↑",
-    Down: "↓",
-    Left: "←",
-    Right: "→",
+    Control: "\u2303",
+    Ctrl: "\u2303",
+    Alt: "\u2325",
+    Option: "\u2325",
+    Shift: "\u21E7",
+    Win: "\u2318",
+    Meta: "\u2318",
+    Cmd: "\u2318",
+    Command: "\u2318",
+    Backspace: "\u232B",
+    Delete: "\u2326",
+    Enter: "\u21A9",
+    Escape: "\u238B",
+    Up: "\u2191",
+    Down: "\u2193",
+    Left: "\u2190",
+    Right: "\u2192"
   };
+
+  if (appState.mode !== "auto") {
+    return key;
+  }
 
   if (appState.platform === "mac-symbols" && macSymbolLabels[key]) {
     return macSymbolLabels[key];
@@ -171,7 +176,6 @@ function getDisplayKey(key) {
 
   return key;
 }
-
 function renderShortcut() {
   shortcutPreview.replaceChildren();
 
@@ -225,6 +229,7 @@ function renderMode() {
   });
 
   const isManual = appState.mode === "manual";
+  autoEntry.classList.toggle("is-hidden", isManual);
   manualEntry.classList.toggle("is-hidden", !isManual);
   manualInput.disabled = !isManual;
   previewLabel.textContent = isManual ? "Preview (Manual)" : "Preview (Auto Detect)";
@@ -306,3 +311,4 @@ renderTheme();
 renderFont();
 renderPlatform();
 renderMode();
+

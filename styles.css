@@ -164,6 +164,10 @@ select,
   display: none;
 }
 
+.auto-entry.is-hidden {
+  display: none;
+}
+
 .manual-entry input {
   width: 100%;
   color: var(--text-strong);

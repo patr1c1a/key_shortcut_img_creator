@@ -29,6 +29,16 @@
           <button type="button" class="segment is-active" data-mode-button="auto" aria-pressed="true">Auto Detect</button>
           <button type="button" class="segment" data-mode-button="manual" aria-pressed="false">Manual</button>
         </div>
+        <div class="auto-entry" data-auto-entry>
+          <label class="field">
+            <span>Platform Style</span>
+            <select data-platform-select>
+              <option value="windows" selected>Windows / Linux</option>
+              <option value="mac">macOS (Text)</option>
+              <option value="mac-symbols">macOS (Symbols)</option>
+            </select>
+          </label>
+        </div>
         <div class="manual-entry is-hidden" data-manual-entry>
           <label class="field" for="manual-shortcut">
             <span>Manual Shortcut</span>
@@ -66,14 +76,6 @@
             <option value="Staatliches">Staatliches</option>
             <option value="Ubuntu">Ubuntu</option>
             <option value="Varela Round">Varela Round</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Platform Style</span>
-          <select data-platform-select>
-            <option value="windows" selected>Windows / Linux</option>
-            <option value="mac">macOS (Text)</option>
-            <option value="mac-symbols">macOS (Symbols)</option>
           </select>
         </label>
       </section>
