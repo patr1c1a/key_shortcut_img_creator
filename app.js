@@ -47,6 +47,8 @@ function normalizeKey(event) {
     Meta: "Win",
     Alt: "Alt",
     Shift: "Shift",
+    Backspace: "Backspace",
+    Delete: "Delete",
     Escape: "Esc",
     " ": "Space",
     ArrowUp: "Up",
@@ -280,13 +282,6 @@ document.addEventListener("keydown", (event) => {
   }
 
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
-    return;
-  }
-
-  if (event.key === "Backspace") {
-    event.preventDefault();
-    appState.shortcut = appState.shortcut.slice(0, -1);
-    renderShortcut();
     return;
   }
 
