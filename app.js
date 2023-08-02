@@ -161,7 +161,7 @@ function renderMode() {
   const isManual = appState.mode === "manual";
   manualEntry.classList.toggle("is-hidden", !isManual);
   manualInput.disabled = !isManual;
-  previewLabel.textContent = isManual ? "Manual Preview" : "Auto Detect Preview";
+  previewLabel.textContent = isManual ? "Preview (Manual)" : "Preview (Auto Detect)";
 
   if (isManual) {
     appState.shortcut = parseManualShortcut(manualInput.value);
