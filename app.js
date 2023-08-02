@@ -16,6 +16,7 @@ const shortcutPreview = document.querySelector("[data-shortcut-preview]");
 const shortcutCard = document.querySelector("[data-shortcut-card]");
 const themeSelect = document.querySelector("[data-theme-select]");
 const fontSelect = document.querySelector("[data-font-select]");
+const platformSelect = document.querySelector("[data-platform-select]");
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -113,6 +114,64 @@ function buildAutoShortcut(nextKey) {
   return currentKeys.concat(nextKey);
 }
 
+function getDisplayKey(key) {
+  var windowsLabels = {
+    Control: "Ctrl",
+    Ctrl: "Ctrl",
+    Alt: "Alt",
+    Option: "Alt",
+    Shift: "Shift",
+    Win: "Win",
+    Meta: "Win",
+    Cmd: "Win",
+    Command: "Win",
+  };
+  var macLabels = {
+    Control: "Control",
+    Ctrl: "Control",
+    Alt: "Option",
+    Option: "Option",
+    Shift: "Shift",
+    Win: "Command",
+    Meta: "Command",
+    Cmd: "Command",
+    Command: "Command",
+  };
+  var macSymbolLabels = {
+    Control: "⌃",
+    Ctrl: "⌃",
+    Alt: "⌥",
+    Option: "⌥",
+    Shift: "⇧",
+    Win: "⌘",
+    Meta: "⌘",
+    Cmd: "⌘",
+    Command: "⌘",
+    Backspace: "⌫",
+    Delete: "⌦",
+    Enter: "↩",
+    Escape: "⎋",
+    Up: "↑",
+    Down: "↓",
+    Left: "←",
+    Right: "→",
+  };
+
+  if (appState.platform === "mac-symbols" && macSymbolLabels[key]) {
+    return macSymbolLabels[key];
+  }
+
+  if (appState.platform === "mac" && macLabels[key]) {
+    return macLabels[key];
+  }
+
+  if (appState.platform === "windows" && windowsLabels[key]) {
+    return windowsLabels[key];
+  }
+
+  return key;
+}
+
 function renderShortcut() {
   shortcutPreview.replaceChildren();
 
@@ -127,6 +186,8 @@ function renderShortcut() {
   }
 
   appState.shortcut.forEach((key, index) => {
+    var displayKey = getDisplayKey(key);
+
     if (index > 0) {
       const separator = document.createElement("span");
       separator.className = "separator";
@@ -135,8 +196,8 @@ function renderShortcut() {
     }
 
     const keycap = document.createElement("span");
-    keycap.className = `keycap${key.length > 1 ? " keycap-wide" : ""}`;
-    keycap.textContent = key;
+    keycap.className = `keycap${displayKey.length > 1 ? " keycap-wide" : ""}`;
+    keycap.textContent = displayKey;
     shortcutPreview.append(keycap);
   });
 }
@@ -149,6 +210,11 @@ function renderTheme() {
 function renderFont() {
   shortcutPreview.style.fontFamily = '"' + appState.font + '", sans-serif';
   fontSelect.value = appState.font;
+}
+
+function renderPlatform() {
+  platformSelect.value = appState.platform;
+  renderShortcut();
 }
 
 function renderMode() {
@@ -198,6 +264,11 @@ fontSelect.addEventListener("change", function (event) {
   renderFont();
 });
 
+platformSelect.addEventListener("change", function (event) {
+  appState.platform = event.target.value;
+  renderPlatform();
+});
+
 document.addEventListener("keydown", (event) => {
   if (appState.mode !== "auto") {
     return;
@@ -233,4 +304,5 @@ document.addEventListener("keydown", (event) => {
 
 renderTheme();
 renderFont();
+renderPlatform();
 renderMode();
