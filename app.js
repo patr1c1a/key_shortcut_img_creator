@@ -18,6 +18,7 @@ const shortcutCard = document.querySelector("[data-shortcut-card]");
 const themeSelect = document.querySelector("[data-theme-select]");
 const fontSelect = document.querySelector("[data-font-select]");
 const platformSelect = document.querySelector("[data-platform-select]");
+const showPlusToggle = document.querySelector("[data-show-plus-toggle]");
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -194,7 +195,7 @@ function renderShortcut() {
   appState.shortcut.forEach((key, index) => {
     var displayKey = getDisplayKey(key);
 
-    if (index > 0) {
+    if (index > 0 && appState.showPlus) {
       const separator = document.createElement("span");
       separator.className = "separator";
       separator.textContent = "+";
@@ -220,6 +221,11 @@ function renderFont() {
 
 function renderPlatform() {
   platformSelect.value = appState.platform;
+  renderShortcut();
+}
+
+function renderShowPlus() {
+  showPlusToggle.checked = appState.showPlus;
   renderShortcut();
 }
 
@@ -276,6 +282,11 @@ platformSelect.addEventListener("change", function (event) {
   renderPlatform();
 });
 
+showPlusToggle.addEventListener("change", function (event) {
+  appState.showPlus = event.target.checked;
+  renderShowPlus();
+});
+
 document.addEventListener("keydown", (event) => {
   if (appState.mode !== "auto") {
     return;
@@ -305,5 +316,6 @@ document.addEventListener("keydown", (event) => {
 renderTheme();
 renderFont();
 renderPlatform();
+renderShowPlus();
 renderMode();
 
