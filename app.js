@@ -23,6 +23,7 @@ const modifierKeys = {
   Ctrl: true,
   Shift: true,
   Alt: true,
+  AltGr: true,
   Win: true,
   Meta: true,
   Cmd: true,
@@ -47,6 +48,7 @@ function normalizeKey(event) {
     Control: "Ctrl",
     Meta: "Win",
     Alt: "Alt",
+    AltGraph: "AltGr",
     Shift: "Shift",
     Backspace: "Backspace",
     Delete: "Delete",
@@ -86,20 +88,38 @@ function isModifierKey(key) {
 
 function buildAutoShortcut(nextKey) {
   var currentKeys = appState.shortcut.slice();
-  var modifierCount = 0;
   var hasRegularKey = false;
+  var firstKeyIsModifier = false;
   var i;
 
   for (i = 0; i < currentKeys.length; i += 1) {
-    if (isModifierKey(currentKeys[i])) {
-      modifierCount += 1;
-    } else {
+    if (!isModifierKey(currentKeys[i])) {
       hasRegularKey = true;
     }
   }
 
+  firstKeyIsModifier = currentKeys.length > 0 && isModifierKey(currentKeys[0]);
+
   if (isModifierKey(nextKey)) {
-    if (hasRegularKey || modifierCount >= 2) {
+    if (nextKey === "AltGr") {
+      currentKeys = currentKeys.filter(function (key) {
+        return key !== "Ctrl" && key !== "Alt" && key !== "AltGr";
+      });
+
+      if (currentKeys.length >= 2 || hasRegularKey) {
+        currentKeys = currentKeys.filter(isModifierKey).slice(0, 1);
+      }
+
+      currentKeys.push("AltGr");
+      return currentKeys;
+    }
+
+    if (currentKeys.length === 1 && !firstKeyIsModifier) {
+      currentKeys.push(nextKey);
+      return currentKeys;
+    }
+
+    if (hasRegularKey || currentKeys.length >= 2) {
       return [nextKey];
     }
 
@@ -111,11 +131,33 @@ function buildAutoShortcut(nextKey) {
     return currentKeys;
   }
 
-  if (hasRegularKey) {
-    currentKeys = currentKeys.filter(isModifierKey);
+  if (!hasActiveModifiers(currentKeyboardEvent) && hasRegularKey && currentKeys.length > 1) {
+    return [nextKey];
+  }
+
+  if (!isModifierKey(currentKeys[0]) && currentKeys[0] === nextKey) {
+    return [nextKey];
+  }
+
+  if (currentKeys.length >= 3) {
+    return [nextKey];
   }
 
   return currentKeys.concat(nextKey);
+}
+
+var currentKeyboardEvent = null;
+
+function hasActiveModifiers(event) {
+  if (!event) {
+    return false;
+  }
+
+  if (typeof event.getModifierState === "function" && event.getModifierState("AltGraph")) {
+    return true;
+  }
+
+  return !!(event.ctrlKey || event.altKey || event.shiftKey || event.metaKey);
 }
 
 function getDisplayKey(key) {
@@ -308,8 +350,15 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (event.repeat) {
+    event.preventDefault();
+    return;
+  }
+
   event.preventDefault();
+  currentKeyboardEvent = event;
   appState.shortcut = buildAutoShortcut(normalizedKey);
+  currentKeyboardEvent = null;
   renderShortcut();
 });
 
