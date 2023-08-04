@@ -101,7 +101,7 @@
         <label class="field" for="image-size">
           <span class="range-label">
             <span>Image Size</span>
-            <output for="image-size">100%</output>
+            <output for="image-size" data-size-output>100%</output>
           </span>
           <input
             id="image-size"
@@ -111,7 +111,7 @@
             max="150"
             value="100"
             step="5"
-            disabled
+            data-size-slider
           >
         </label>
       </section>
@@ -125,7 +125,9 @@
       <div class="preview-stage">
         <div class="shortcut-card" data-theme="light" data-cap-style="soft" data-shortcut-card>
           <p class="preview-label" data-preview-label>Preview (Auto Detect)</p>
-          <div class="shortcut-preview" aria-label="Shortcut preview" data-shortcut-preview></div>
+          <div class="shortcut-preview" aria-label="Shortcut preview" data-shortcut-preview>
+            <div class="shortcut-preview-content" data-shortcut-preview-content></div>
+          </div>
         </div>
       </div>
 

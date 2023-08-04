@@ -294,10 +294,20 @@ select,
 
 .shortcut-preview {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 8rem;
+}
+
+.shortcut-preview-content {
+  display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: 0.7rem;
+  flex: 0 0 auto;
+  transform-origin: center center;
 }
 
 .empty-preview {
@@ -316,7 +326,7 @@ select,
     inset 0 -0.18rem 0 var(--keycap-inset-base),
     var(--keycap-shadow);
   color: var(--keycap-text);
-  font-size: clamp(1.15rem, 2vw, 1.8rem);
+  font-size: 1.8rem;
   font-weight: 700;
   line-height: 1;
   text-align: center;
@@ -327,7 +337,7 @@ select,
 }
 
 .separator {
-  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  font-size: 1.7rem;
   font-weight: 700;
 }
 

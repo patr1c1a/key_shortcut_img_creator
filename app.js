@@ -4,6 +4,7 @@ const appState = {
   theme: "light",
   font: "Manrope",
   platform: "windows",
+  imageSize: 100,
   showPlus: true,
   keycapStyle: "soft",
 };
@@ -14,10 +15,13 @@ const manualEntry = document.querySelector("[data-manual-entry]");
 const manualInput = document.querySelector("#manual-shortcut");
 const previewLabel = document.querySelector("[data-preview-label]");
 const shortcutPreview = document.querySelector("[data-shortcut-preview]");
+const shortcutPreviewContent = document.querySelector("[data-shortcut-preview-content]");
 const shortcutCard = document.querySelector("[data-shortcut-card]");
 const themeSelect = document.querySelector("[data-theme-select]");
 const fontSelect = document.querySelector("[data-font-select]");
 const platformSelect = document.querySelector("[data-platform-select]");
+const sizeSlider = document.querySelector("[data-size-slider]");
+const sizeOutput = document.querySelector("[data-size-output]");
 const showPlusToggle = document.querySelector("[data-show-plus-toggle]");
 const modifierKeys = {
   Ctrl: true,
@@ -222,7 +226,7 @@ function getDisplayKey(key) {
   return key;
 }
 function renderShortcut() {
-  shortcutPreview.replaceChildren();
+  shortcutPreviewContent.replaceChildren();
 
   if (appState.shortcut.length === 0) {
     const emptyState = document.createElement("span");
@@ -230,7 +234,8 @@ function renderShortcut() {
     emptyState.textContent = appState.mode === "manual"
       ? "Type a shortcut to preview it."
       : "Press keys to build a shortcut.";
-    shortcutPreview.append(emptyState);
+    shortcutPreviewContent.append(emptyState);
+    renderSize();
     return;
   }
 
@@ -241,14 +246,16 @@ function renderShortcut() {
       const separator = document.createElement("span");
       separator.className = "separator";
       separator.textContent = "+";
-      shortcutPreview.append(separator);
+      shortcutPreviewContent.append(separator);
     }
 
     const keycap = document.createElement("span");
     keycap.className = `keycap${displayKey.length > 1 ? " keycap-wide" : ""}`;
     keycap.textContent = displayKey;
-    shortcutPreview.append(keycap);
+    shortcutPreviewContent.append(keycap);
   });
+
+  renderSize();
 }
 
 function renderTheme() {
@@ -257,7 +264,7 @@ function renderTheme() {
 }
 
 function renderFont() {
-  shortcutPreview.style.fontFamily = '"' + appState.font + '", sans-serif';
+  shortcutPreviewContent.style.fontFamily = '"' + appState.font + '", sans-serif';
   fontSelect.value = appState.font;
 }
 
@@ -269,6 +276,32 @@ function renderPlatform() {
 function renderShowPlus() {
   showPlusToggle.checked = appState.showPlus;
   renderShortcut();
+}
+
+function renderSize() {
+  if (!sizeSlider || !sizeOutput) {
+    return;
+  }
+
+  var desiredScale = appState.imageSize / 100;
+  var appliedScale = desiredScale;
+  var containerWidth;
+  var naturalWidth;
+
+  sizeSlider.value = String(appState.imageSize);
+  sizeOutput.value = appState.imageSize + "%";
+  sizeOutput.textContent = appState.imageSize + "%";
+
+  shortcutPreviewContent.style.transform = "scale(1)";
+
+  containerWidth = shortcutPreview.clientWidth;
+  naturalWidth = shortcutPreviewContent.scrollWidth;
+
+  if (containerWidth > 0 && naturalWidth > 0) {
+    appliedScale = Math.min(desiredScale, containerWidth / naturalWidth);
+  }
+
+  shortcutPreviewContent.style.transform = "scale(" + appliedScale + ")";
 }
 
 function renderMode() {
@@ -324,6 +357,11 @@ platformSelect.addEventListener("change", function (event) {
   renderPlatform();
 });
 
+sizeSlider.addEventListener("input", function (event) {
+  appState.imageSize = Number(event.target.value);
+  renderSize();
+});
+
 showPlusToggle.addEventListener("change", function (event) {
   appState.showPlus = event.target.checked;
   renderShowPlus();
@@ -365,6 +403,7 @@ document.addEventListener("keydown", (event) => {
 renderTheme();
 renderFont();
 renderPlatform();
+renderSize();
 renderShowPlus();
 renderMode();
 
