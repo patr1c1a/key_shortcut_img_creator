@@ -20,6 +20,7 @@ const shortcutCard = document.querySelector("[data-shortcut-card]");
 const themeSelect = document.querySelector("[data-theme-select]");
 const fontSelect = document.querySelector("[data-font-select]");
 const platformSelect = document.querySelector("[data-platform-select]");
+const keycapStyleSelect = document.querySelector("[data-keycap-style-select]");
 const sizeSlider = document.querySelector("[data-size-slider]");
 const sizeOutput = document.querySelector("[data-size-output]");
 const showPlusToggle = document.querySelector("[data-show-plus-toggle]");
@@ -263,6 +264,11 @@ function renderTheme() {
   themeSelect.value = appState.theme;
 }
 
+function renderKeycapStyle() {
+  shortcutCard.setAttribute("data-cap-style", appState.keycapStyle);
+  keycapStyleSelect.value = appState.keycapStyle;
+}
+
 function renderFont() {
   shortcutPreviewContent.style.fontFamily = '"' + appState.font + '", sans-serif';
   fontSelect.value = appState.font;
@@ -357,6 +363,11 @@ platformSelect.addEventListener("change", function (event) {
   renderPlatform();
 });
 
+keycapStyleSelect.addEventListener("change", function (event) {
+  appState.keycapStyle = event.target.value;
+  renderKeycapStyle();
+});
+
 sizeSlider.addEventListener("input", function (event) {
   appState.imageSize = Number(event.target.value);
   renderSize();
@@ -401,6 +412,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderTheme();
+renderKeycapStyle();
 renderFont();
 renderPlatform();
 renderSize();
