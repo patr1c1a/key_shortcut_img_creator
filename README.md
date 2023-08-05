@@ -20,7 +20,7 @@ Everything runs entirely in the browser with no backend.
 
 - `index.html`: Main page structure and controls
 - `styles.css`: Layout, theme variables, and key-cap styling
-- `app.js`: Small interactive behaviors and future application state
+- `app.js`: Small interactive behaviors and application state
 
 ## Running Locally
 
@@ -33,3 +33,7 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+## Bug reports
+
+Bugs can be reported on the Github repository, using the `bug_report.md` template.
