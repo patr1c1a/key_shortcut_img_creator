@@ -24,6 +24,11 @@ const keycapStyleSelect = document.querySelector("[data-keycap-style-select]");
 const sizeSlider = document.querySelector("[data-size-slider]");
 const sizeOutput = document.querySelector("[data-size-output]");
 const showPlusToggle = document.querySelector("[data-show-plus-toggle]");
+const exportButton = document.querySelector("[data-export-button]");
+const PREVIEW_LABEL_FONT_FAMILY = "Manrope, sans-serif";
+const PREVIEW_LABEL_FONT_WEIGHT = "500";
+const KEYCAP_FONT_WEIGHT = "700";
+const EXPORT_SUPERSAMPLE_SCALE = 2;
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -310,6 +315,310 @@ function renderSize() {
   shortcutPreviewContent.style.transform = "scale(" + appliedScale + ")";
 }
 
+function getExportScale() {
+  var desiredScale = (appState.imageSize / 100) * 0.5;
+  var containerWidth = shortcutPreview.clientWidth;
+  var naturalWidth = shortcutPreviewContent.scrollWidth;
+
+  if (containerWidth > 0 && naturalWidth > 0) {
+    return Math.min(desiredScale, containerWidth / naturalWidth);
+  }
+
+  return desiredScale;
+}
+
+function getCanvasFont(size, isPreviewLabel) {
+  var family = isPreviewLabel ? PREVIEW_LABEL_FONT_FAMILY : '"' + appState.font + '", sans-serif';
+  var weight = isPreviewLabel ? PREVIEW_LABEL_FONT_WEIGHT : KEYCAP_FONT_WEIGHT;
+
+  return weight + " " + size + "px " + family;
+}
+
+function drawRoundedRect(context, x, y, width, height, radius) {
+  var actualRadius = Math.min(radius, width / 2, height / 2);
+
+  context.beginPath();
+  context.moveTo(x + actualRadius, y);
+  context.lineTo(x + width - actualRadius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + actualRadius);
+  context.lineTo(x + width, y + height - actualRadius);
+  context.quadraticCurveTo(x + width, y + height, x + width - actualRadius, y + height);
+  context.lineTo(x + actualRadius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - actualRadius);
+  context.lineTo(x, y + actualRadius);
+  context.quadraticCurveTo(x, y, x + actualRadius, y);
+  context.closePath();
+}
+
+function getPreviewThemeTokens() {
+  if (appState.theme === "dark") {
+    return {
+      labelColor: "#9eacc7",
+      separatorColor: "#c0cadb",
+      keycapText: "#f6f8fc",
+      flatFill: "#3b3b3b",
+      flatBorder: "#5f5f5f",
+      outlineBorder: "rgba(96, 96, 96, 0.95)",
+      outlineText: "#f6f8fc",
+      softGradientTop: "#434343",
+      softGradientBottom: "#2f2f2f",
+      softBorder: "#575757",
+      softBottomInset: "rgba(0, 0, 0, 0.55)",
+      softHighlight: "rgba(255, 255, 255, 0.08)",
+      softShadow: "rgba(0, 0, 0, 0.38)"
+    };
+  }
+
+  return {
+    labelColor: "#9eacc7",
+    separatorColor: "#8e99b3",
+    keycapText: "#172030",
+    flatFill: "#f8fafc",
+    flatBorder: "#d8e0ea",
+    outlineBorder: "rgba(255, 255, 255, 0.72)",
+    outlineText: "#f7f9fd",
+    softGradientTop: "#ffffff",
+    softGradientBottom: "#aab1bb",
+    softBorder: "#c6d2e3",
+    softBottomInset: "rgba(176, 189, 209, 0.38)",
+    softHighlight: "rgba(255, 255, 255, 0.95)",
+    softShadow: "rgba(0, 0, 0, 0.38)"
+  };
+}
+
+function buildExportItems() {
+  var items = [];
+  var i;
+
+  for (i = 0; i < appState.shortcut.length; i += 1) {
+    items.push({
+      type: "key",
+      value: getDisplayKey(appState.shortcut[i])
+    });
+
+    if (appState.showPlus && i < appState.shortcut.length - 1) {
+      items.push({
+        type: "separator",
+        value: "+"
+      });
+    }
+  }
+
+  return items;
+}
+
+function exportShortcutImage() {
+  var scale = getExportScale();
+  var items = buildExportItems();
+  var tokens = getPreviewThemeTokens();
+  var canvas;
+  var context;
+  var keyFontSize;
+  var separatorFontSize;
+  var keyPaddingX;
+  var keyPaddingY;
+  var itemGap;
+  var paddingX;
+  var paddingTop;
+  var paddingBottom;
+  var rowHeight;
+  var contentWidth;
+  var x;
+  var y;
+  var i;
+  var item;
+  var metrics;
+  var keyWidth;
+  var dataUrl;
+  var downloadLink;
+  var cornerRadius;
+  var showSoftTopHighlight;
+  var showSoftBottomInset;
+  var exportWidth;
+  var exportHeight;
+  var renderScale;
+  var outputCanvas;
+  var outputContext;
+  var shadowBlurValue;
+  var shadowOffsetYValue;
+  var bottomInsetHeight;
+  var bottomGradient;
+
+  if (items.length === 0) {
+    return;
+  }
+
+  keyFontSize = Math.round(42 * scale);
+  separatorFontSize = Math.round(40 * scale);
+  keyPaddingX = Math.round(24 * scale);
+  keyPaddingY = Math.round(18 * scale);
+  itemGap = Math.round(18 * scale);
+  paddingX = Math.round(18 * scale);
+  paddingTop = Math.round(22 * scale);
+  paddingBottom = Math.round(16 * scale);
+  rowHeight = Math.round((keyFontSize + keyPaddingY * 2) * 1.12);
+  contentWidth = 0;
+  cornerRadius = Math.round(rowHeight * 0.32);
+  showSoftTopHighlight = appState.theme === "dark";
+  showSoftBottomInset = appState.theme !== "dark";
+  bottomInsetHeight = Math.max(4, Math.round(5 * scale));
+
+  canvas = document.createElement("canvas");
+  context = canvas.getContext("2d", { alpha: true });
+
+  context.font = getCanvasFont(keyFontSize, false);
+
+  for (i = 0; i < items.length; i += 1) {
+    item = items[i];
+    metrics = context.measureText(item.value);
+
+    if (item.type === "separator") {
+      item.width = Math.ceil(metrics.width);
+    } else {
+      item.width = Math.max(Math.ceil(metrics.width) + keyPaddingX * 2, Math.round(53 * scale));
+      item.height = rowHeight;
+    }
+
+    contentWidth += item.width;
+
+    if (i < items.length - 1) {
+      contentWidth += itemGap;
+    }
+  }
+
+  exportWidth = contentWidth + paddingX * 2;
+  exportHeight = paddingTop + rowHeight + paddingBottom;
+  renderScale = EXPORT_SUPERSAMPLE_SCALE;
+
+  canvas.width = exportWidth * renderScale;
+  canvas.height = exportHeight * renderScale;
+  context = canvas.getContext("2d", { alpha: true });
+  context.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+
+  x = paddingX;
+  y = paddingTop;
+
+  for (i = 0; i < items.length; i += 1) {
+    item = items[i];
+
+    if (item.type === "separator") {
+      context.font = getCanvasFont(separatorFontSize, false);
+      context.fillStyle = tokens.separatorColor;
+      context.textBaseline = "alphabetic";
+      context.textAlign = "center";
+      metrics = context.measureText(item.value);
+      context.fillText(
+        item.value,
+        x + item.width / 2,
+        y + rowHeight / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
+      );
+      x += item.width + itemGap;
+      continue;
+    }
+
+    if (appState.keycapStyle === "outline") {
+      context.lineWidth = Math.max(2, Math.round(2 * scale));
+      context.strokeStyle = tokens.outlineBorder;
+      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+      context.stroke();
+    } else {
+      var gradient = context.createLinearGradient(x, y, x, y + item.height);
+
+      if (appState.keycapStyle === "flat") {
+        gradient.addColorStop(0, tokens.flatFill);
+        gradient.addColorStop(1, tokens.flatFill);
+        context.shadowColor = "transparent";
+      } else {
+        gradient.addColorStop(0, tokens.softGradientTop);
+        gradient.addColorStop(1, tokens.softGradientBottom);
+        shadowBlurValue = Math.round(10 * scale * renderScale);
+        shadowOffsetYValue = Math.round(8 * scale * renderScale);
+        context.shadowColor = tokens.softShadow;
+        context.shadowBlur = shadowBlurValue;
+        context.shadowOffsetY = shadowOffsetYValue;
+      }
+
+      context.fillStyle = gradient;
+      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+      context.fill();
+      context.shadowColor = "transparent";
+      context.shadowBlur = 0;
+      context.shadowOffsetY = 0;
+
+      context.lineWidth = 1;
+      context.strokeStyle = appState.keycapStyle === "flat" ? tokens.flatBorder : tokens.softBorder;
+      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+      context.stroke();
+
+      if (appState.keycapStyle === "soft") {
+        if (showSoftTopHighlight) {
+          context.strokeStyle = tokens.softHighlight;
+          context.lineWidth = 1;
+          context.beginPath();
+          context.moveTo(x + Math.round(6 * scale), y + Math.round(2 * scale));
+          context.lineTo(x + item.width - Math.round(6 * scale), y + Math.round(2 * scale));
+          context.stroke();
+        }
+
+        if (showSoftBottomInset) {
+          context.strokeStyle = tokens.softBottomInset;
+          context.beginPath();
+          context.moveTo(x + Math.round(6 * scale), y + item.height - Math.round(3 * scale));
+          context.lineTo(x + item.width - Math.round(6 * scale), y + item.height - Math.round(3 * scale));
+          context.stroke();
+        } else {
+          context.save();
+          drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+          context.clip();
+          bottomGradient = context.createLinearGradient(
+            x,
+            y + item.height - Math.round(14 * scale),
+            x,
+            y + item.height
+          );
+          bottomGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+          bottomGradient.addColorStop(1, tokens.softBottomInset);
+          context.fillStyle = bottomGradient;
+          context.fillRect(
+            x,
+            y + item.height - Math.round(14 * scale),
+            item.width,
+            Math.round(14 * scale)
+          );
+          context.restore();
+        }
+      }
+    }
+
+    context.font = getCanvasFont(keyFontSize, false);
+    context.fillStyle = appState.keycapStyle === "outline" ? tokens.outlineText : tokens.keycapText;
+    context.textBaseline = "alphabetic";
+    context.textAlign = "center";
+    metrics = context.measureText(item.value);
+    context.fillText(
+      item.value,
+      x + item.width / 2,
+      y + item.height / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
+    );
+    x += item.width + itemGap;
+  }
+
+  outputCanvas = document.createElement("canvas");
+  outputCanvas.width = exportWidth;
+  outputCanvas.height = exportHeight;
+  outputContext = outputCanvas.getContext("2d", { alpha: true });
+  outputContext.imageSmoothingEnabled = true;
+  outputContext.clearRect(0, 0, exportWidth, exportHeight);
+  outputContext.drawImage(canvas, 0, 0, exportWidth, exportHeight);
+
+  dataUrl = outputCanvas.toDataURL("image/png");
+  downloadLink = document.createElement("a");
+  downloadLink.href = dataUrl;
+  downloadLink.download = "shortcut.png";
+  downloadLink.click();
+}
+
 function renderMode() {
   modeButtons.forEach((button) => {
     const isActive = button.dataset.modeButton === appState.mode;
@@ -378,6 +687,10 @@ showPlusToggle.addEventListener("change", function (event) {
   renderShowPlus();
 });
 
+exportButton.addEventListener("click", function () {
+  exportShortcutImage();
+});
+
 document.addEventListener("keydown", (event) => {
   if (appState.mode !== "auto") {
     return;
@@ -418,4 +731,3 @@ renderPlatform();
 renderSize();
 renderShowPlus();
 renderMode();
-
