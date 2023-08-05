@@ -270,7 +270,7 @@ select,
 }
 
 .shortcut-card[data-theme="dark"] {
-  --card-label: #b7c4dc;
+  --card-label: #9eacc7;
   --preview-bg:
     radial-gradient(circle at 20% 20%, rgba(89, 122, 172, 0.059), transparent 14rem),
     linear-gradient(180deg, #0d1b35 0%, #2b3645 100%);
