@@ -44,27 +44,27 @@ Run these tests after every code change (or before releasing a new version).
 1. Open index.html in a modern browser (Chrome/Edge/Firefox/Safari).
 2. Confirm:
     - Preview shows Ctrl + Shift + P
-    - Preview label reads “Preview (Auto Detect)”.
-    - “Auto Detect” button is active.
-    - Platform select = “Windows / Linux”.
-    - Theme = “Light”.
-    - Font = “Manrope”.
-    - “Show + between keys” is checked.
+    - Preview label reads "Preview (Auto Detect)".
+    - "Auto Detect" button is active.
+    - Platform select = "Windows / Linux".
+    - Theme = "Light".
+    - Font = "Manrope".
+    - "Show + between keys" is checked.
     - Separator color slider is visible.
-    - Key cap style = “Soft”.
-    - Size slider = 100% and output shows “100%”.
+    - Key cap style = "Soft".
+    - Size slider = 100% and output shows "100%".
     - No console errors.
 
 ### Test: mode switching
 
 1. Click Manual button.
-    - “Auto Detect” panel hides, “Manual” panel appears.
-    - Preview label changes to “Preview (Manual)”.
+    - "Auto Detect" panel hides, "Manual" panel appears.
+    - Preview label changes to "Preview (Manual)".
     - Manual input field becomes enabled.
     - Preview becomes empty (or shows whatever was already typed; should be empty on fresh load).
 2. Click Auto Detect button again.
     - Preview returns to Ctrl + Shift + P.
-    - Label returns to “Preview (Auto Detect)”.
+    - Label returns to "Preview (Auto Detect)".
 3. Go back to Manual mode and type Ctrl+Shift+K into the "manual shortcut" field while still in Manual mode.
     - Preview instantly updates to Ctrl + Shift + K (with current styling).
 
@@ -134,24 +134,24 @@ Run these tests after every code change (or before releasing a new version).
 
 **Font:**
 
-1. Change font to “Merryweather”.
+1. Change font to "Merryweather".
     - Preview text updates instantly.
-2. Try “Varela Round”, “Fira Sans”, etc.
+2. Try "Varela Round", "Fira Sans", etc.
     - All 12 fonts must render without fallback.
 
 **Show + between keys:**
 
 1. Uncheck (make sure there are multiple keys being displayed in the preview).
-    - Preview removes all “+” signs.
+    - Preview removes all "+" signs.
     - Separator color slider hides.
 2. Check again
-    - “+” signs reappear between keys.
+    - "+" signs reappear between keys.
     - Separator color slider reappears when checked.
 
 **Separator Color:**
 
-1. Move slider from 0 to 100 while “+” is visible.
-    - Preview “+” color changes from black to gray to white (or dark/light depending on theme).
+1. Move slider from 0 to 100 while "+" is visible.
+    - Preview "+" color changes from black to gray to white (or dark/light depending on theme).
 2. Export as PNG.
     - Exported image respects the selected color.
 
@@ -186,7 +186,7 @@ Run these tests after every code change (or before releasing a new version).
     - File "shortcut.png" downloads.
 2. Open the downloaded image.
     - Background is fully transparent.
-    - All colors, font, keycap style, “+” color, and platform symbols match the live preview.
+    - All colors, font, keycap style, "+" color, and platform symbols match the live preview.
     - Text is sharp.
 3. Change Image Size to 150% and export again, then open the image.
     - No clipping or cut-off keys even at 150% size.
@@ -195,7 +195,7 @@ Run these tests after every code change (or before releasing a new version).
 
 - Dark theme + Outline style
 - macOS Symbols + Soft style
-- No “+” separator
+- No "+" separator
 - Separator color at extreme values (0 and 100)
 
 ### Test: edge cases and robustness
@@ -221,7 +221,7 @@ Run these tests after every code change (or before releasing a new version).
 **Empty state:**
 
 1. Clear with Escape (auto detect mode) or delete everything in field (manual mode)
-    - “Press keys…” or “Type a shortcut…” message appears in preview.
+    - "Press keys…" or "Type a shortcut…" message appears in preview.
 
 **Other edge cases:**
 
