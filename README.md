@@ -12,6 +12,7 @@ Everything runs entirely in the browser with no backend.
 - Font selection
 - Windows/mac display styles
 - Optional `+` separator between keys
+- Adjustable color for the `+` separator.
 - Adjustable image size
 - Multiple CSS-based key-cap styles
 - Transparent PNG export

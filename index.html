@@ -78,6 +78,23 @@
             <option value="Varela Round">Varela Round</option>
           </select>
         </label>
+        <label class="checkbox-field">
+          <input type="checkbox" checked data-show-plus-toggle>
+          <span>Show + between keys</span>
+        </label>
+        <label class="field plus-color-field" for="plus-color" data-plus-color-field>
+          <span>Separator Color</span>
+          <input
+            id="plus-color"
+            class="range-input range-input-neutral"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            step="1"
+            data-plus-color-slider
+          >
+        </label>
       </section>
 
       <section class="control-group">
@@ -89,10 +106,6 @@
             <option value="flat">Flat</option>
             <option value="outline">Outline</option>
           </select>
-        </label>
-        <label class="checkbox-field">
-          <input type="checkbox" checked data-show-plus-toggle>
-          <span>Show + between keys</span>
         </label>
       </section>
 

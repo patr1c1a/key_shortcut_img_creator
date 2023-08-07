@@ -6,6 +6,7 @@ const appState = {
   platform: "windows",
   imageSize: 100,
   showPlus: true,
+  plusColor: 50,
   keycapStyle: "soft",
 };
 
@@ -24,6 +25,8 @@ const keycapStyleSelect = document.querySelector("[data-keycap-style-select]");
 const sizeSlider = document.querySelector("[data-size-slider]");
 const sizeOutput = document.querySelector("[data-size-output]");
 const showPlusToggle = document.querySelector("[data-show-plus-toggle]");
+const plusColorField = document.querySelector("[data-plus-color-field]");
+const plusColorSlider = document.querySelector("[data-plus-color-slider]");
 const exportButton = document.querySelector("[data-export-button]");
 const PREVIEW_LABEL_FONT_FAMILY = "Manrope, sans-serif";
 const PREVIEW_LABEL_FONT_WEIGHT = "500";
@@ -231,6 +234,12 @@ function getDisplayKey(key) {
 
   return key;
 }
+
+function getPlusColor() {
+  var channel = Math.round(255 - (appState.plusColor / 100) * 255);
+  return "rgb(" + channel + ", " + channel + ", " + channel + ")";
+}
+
 function renderShortcut() {
   shortcutPreviewContent.replaceChildren();
 
@@ -261,6 +270,7 @@ function renderShortcut() {
     shortcutPreviewContent.append(keycap);
   });
 
+  renderSeparatorColor();
   renderSize();
 }
 
@@ -286,7 +296,17 @@ function renderPlatform() {
 
 function renderShowPlus() {
   showPlusToggle.checked = appState.showPlus;
+  plusColorField.classList.toggle("is-hidden", !appState.showPlus);
   renderShortcut();
+}
+
+function renderSeparatorColor() {
+  if (!plusColorSlider) {
+    return;
+  }
+
+  plusColorSlider.value = String(appState.plusColor);
+  shortcutPreviewContent.style.setProperty("--separator-preview-color", getPlusColor());
 }
 
 function renderSize() {
@@ -354,7 +374,7 @@ function getPreviewThemeTokens() {
   if (appState.theme === "dark") {
     return {
       labelColor: "#9eacc7",
-      separatorColor: "#c0cadb",
+      separatorColor: getPlusColor(),
       keycapText: "#f6f8fc",
       flatFill: "#3b3b3b",
       flatBorder: "#5f5f5f",
@@ -371,7 +391,7 @@ function getPreviewThemeTokens() {
 
   return {
     labelColor: "#9eacc7",
-    separatorColor: "#8e99b3",
+    separatorColor: getPlusColor(),
     keycapText: "#172030",
     flatFill: "#f8fafc",
     flatBorder: "#d8e0ea",
@@ -687,6 +707,11 @@ showPlusToggle.addEventListener("change", function (event) {
   renderShowPlus();
 });
 
+plusColorSlider.addEventListener("input", function (event) {
+  appState.plusColor = Number(event.target.value);
+  renderSeparatorColor();
+});
+
 exportButton.addEventListener("click", function () {
   exportShortcutImage();
 });
@@ -730,4 +755,5 @@ renderFont();
 renderPlatform();
 renderSize();
 renderShowPlus();
+renderSeparatorColor();
 renderMode();

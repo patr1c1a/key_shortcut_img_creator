@@ -190,6 +190,10 @@ select,
   display: none;
 }
 
+.plus-color-field.is-hidden {
+  display: none;
+}
+
 .manual-entry input {
   width: 100%;
   color: var(--text-strong);
@@ -222,6 +226,10 @@ select,
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 2px 10px rgba(30, 44, 67, 0.18);
+}
+
+.range-input-neutral {
+  background: linear-gradient(90deg, #ffffff 0%, #808080 50%, #000000 100%);
 }
 
 .field span,
@@ -323,6 +331,7 @@ select,
 }
 
 .shortcut-preview-content {
+  --separator-preview-color: #808080;
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -419,6 +428,7 @@ select,
 .separator {
   font-size: 1.7rem;
   font-weight: 700;
+  color: var(--separator-preview-color);
 }
 
 @media (max-width: 900px) {
