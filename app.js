@@ -55,7 +55,7 @@ const EXPORT_CONFIG = {
   SOFT_BOTTOM_INSET_OFFSET_Y: 3,
   SOFT_DARK_BOTTOM_GRADIENT_HEIGHT: 14,
   EXPORT_SCALE_FACTOR: 0.5,
-  SUPERSAMPLE_SCALE: 2,
+  SUPERSAMPLE_SCALE: 4,
 };
 const modifierKeys = {
   Ctrl: true,
@@ -741,11 +741,12 @@ function exportShortcutImage() {
     x += item.width + dimensions.itemGap;
   }
 
-  outputCanvas.width = dimensions.exportWidth;
-  outputCanvas.height = dimensions.exportHeight;
+  outputCanvas.width = dimensions.exportWidth * 2;
+  outputCanvas.height = dimensions.exportHeight * 2;
   outputContext.imageSmoothingEnabled = true;
-  outputContext.clearRect(0, 0, dimensions.exportWidth, dimensions.exportHeight);
-  outputContext.drawImage(canvas, 0, 0, dimensions.exportWidth, dimensions.exportHeight);
+  outputContext.imageSmoothingQuality = "high";
+  outputContext.clearRect(0, 0, outputCanvas.width, outputCanvas.height);
+  outputContext.drawImage(canvas, 0, 0, outputCanvas.width, outputCanvas.height);
 
   dataUrl = outputCanvas.toDataURL("image/png");
   downloadLink = document.createElement("a");
