@@ -448,10 +448,12 @@ function getPreviewThemeTokens() {
       outlineBorder: "rgba(96, 96, 96, 0.95)",
       outlineText: "#f6f8fc",
       softGradientTop: "#434343",
+      softGradientMid1: "#434343",
+      softGradientMid2: "#2f2f2f",
       softGradientBottom: "#2f2f2f",
       softBorder: "#575757",
       softBottomInset: "rgba(0, 0, 0, 0.55)",
-      softHighlight: "rgba(255, 255, 255, 0.08)",
+      softHighlight: "rgba(255, 255, 255, 0.03)",
       softShadow: "rgba(0, 0, 0, 0.38)"
     };
   }
@@ -465,7 +467,9 @@ function getPreviewThemeTokens() {
     outlineBorder: "rgba(255, 255, 255, 0.72)",
     outlineText: "#f7f9fd",
     softGradientTop: "#ffffff",
-    softGradientBottom: "#aab1bb",
+    softGradientMid1: "#cfd6e0",
+    softGradientMid2: "#c0c5cb",
+    softGradientBottom: "#898f96",
     softBorder: "#c6d2e3",
     softBottomInset: "rgba(176, 189, 209, 0.38)",
     softHighlight: "rgba(255, 255, 255, 0.95)",
@@ -606,6 +610,8 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
       context.shadowColor = "transparent";
     } else {
       gradient.addColorStop(0, tokens.softGradientTop);
+      gradient.addColorStop(0.48, tokens.softGradientMid1);
+      gradient.addColorStop(0.74, tokens.softGradientMid2);
       gradient.addColorStop(1, tokens.softGradientBottom);
       shadowBlurValue = Math.round(EXPORT_CONFIG.SOFT_SHADOW_BLUR * scale * renderScale);
       shadowOffsetYValue = Math.round(EXPORT_CONFIG.SOFT_SHADOW_OFFSET_Y * scale * renderScale);
@@ -629,7 +635,7 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
     if (style === "soft") {
       if (showSoftTopHighlight) {
         context.strokeStyle = tokens.softHighlight;
-        context.lineWidth = 1;
+        context.lineWidth = 1 / renderScale;
         context.beginPath();
         context.moveTo(
           x + Math.round(EXPORT_CONFIG.SOFT_TOP_HIGHLIGHT_INSET_X * scale),
@@ -641,40 +647,25 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
         );
         context.stroke();
       }
-
-      if (showSoftBottomInset) {
-        context.strokeStyle = tokens.softBottomInset;
-        context.beginPath();
-        context.moveTo(
-          x + Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_INSET_X * scale),
-          y + item.height - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_OFFSET_Y * scale)
-        );
-        context.lineTo(
-          x + item.width - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_INSET_X * scale),
-          y + item.height - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_OFFSET_Y * scale)
-        );
-        context.stroke();
-      } else {
-        context.save();
-        drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
-        context.clip();
-        bottomGradient = context.createLinearGradient(
-          x,
-          y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
-          x,
-          y + item.height
-        );
-        bottomGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
-        bottomGradient.addColorStop(1, tokens.softBottomInset);
-        context.fillStyle = bottomGradient;
-        context.fillRect(
-          x,
-          y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
-          item.width,
-          Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale)
-        );
-        context.restore();
-      }
+      context.save();
+      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+      context.clip();
+      bottomGradient = context.createLinearGradient(
+        x,
+        y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
+        x,
+        y + item.height
+      );
+      bottomGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+      bottomGradient.addColorStop(1, tokens.softBottomInset);
+      context.fillStyle = bottomGradient;
+      context.fillRect(
+        x,
+        y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
+        item.width,
+        Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale)
+      );
+      context.restore();
     }
   }
 
