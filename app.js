@@ -57,7 +57,7 @@ function normalizeDeadKey(code) {
 }
 
 function normalizeKey(event) {
-  var key = event.key;
+  const key = event.key;
   const keyMap = {
     Control: "Ctrl",
     Meta: "Win",
@@ -90,9 +90,9 @@ function normalizeKey(event) {
 }
 
 function normalizeManualKey(part) {
-  var trimmed = part.trim();
-  var lowerPart = trimmed.toLowerCase();
-  var manualKeyMap = {
+  const trimmed = part.trim();
+  const lowerPart = trimmed.toLowerCase();
+  const manualKeyMap = {
     control: "Ctrl",
     ctrl: "Ctrl",
     alt: "Alt",
@@ -138,10 +138,10 @@ function isModifierKey(key) {
 }
 
 function buildAutoShortcut(nextKey) {
-  var currentKeys = appState.shortcut.slice();
-  var hasRegularKey = false;
-  var firstKeyIsModifier = false;
-  var i;
+  let currentKeys = appState.shortcut.slice();
+  let hasRegularKey = false;
+  let firstKeyIsModifier = false;
+  let i;
 
   for (i = 0; i < currentKeys.length; i += 1) {
     if (!isModifierKey(currentKeys[i])) {
@@ -197,7 +197,7 @@ function buildAutoShortcut(nextKey) {
   return currentKeys.concat(nextKey);
 }
 
-var currentKeyboardEvent = null;
+let currentKeyboardEvent = null;
 
 function hasActiveModifiers(event) {
   if (!event) {
@@ -212,7 +212,7 @@ function hasActiveModifiers(event) {
 }
 
 function getDisplayKey(key) {
-  var windowsLabels = {
+  const windowsLabels = {
     Control: "Ctrl",
     Ctrl: "Ctrl",
     Alt: "Alt",
@@ -223,7 +223,7 @@ function getDisplayKey(key) {
     Cmd: "Win",
     Command: "Win"
   };
-  var macLabels = {
+  const macLabels = {
     Control: "Control",
     Ctrl: "Control",
     Alt: "Option",
@@ -234,7 +234,7 @@ function getDisplayKey(key) {
     Cmd: "Command",
     Command: "Command"
   };
-  var macSymbolLabels = {
+  const macSymbolLabels = {
     Control: "\u2303",
     Ctrl: "\u2303",
     Alt: "\u2325",
@@ -274,7 +274,7 @@ function getDisplayKey(key) {
 }
 
 function getPlusColor() {
-  var channel = Math.round(255 - (appState.plusColor / 100) * 255);
+  const channel = Math.round(255 - (appState.plusColor / 100) * 255);
   return "rgb(" + channel + ", " + channel + ", " + channel + ")";
 }
 
@@ -293,7 +293,7 @@ function renderShortcut() {
   }
 
   appState.shortcut.forEach((key, index) => {
-    var displayKey = getDisplayKey(key);
+    const displayKey = getDisplayKey(key);
 
     if (index > 0 && appState.showPlus) {
       const separator = document.createElement("span");
@@ -352,10 +352,10 @@ function renderSize() {
     return;
   }
 
-  var desiredScale = appState.imageSize / 100;
-  var appliedScale = desiredScale;
-  var containerWidth;
-  var naturalWidth;
+  const desiredScale = appState.imageSize / 100;
+  let appliedScale = desiredScale;
+  let containerWidth;
+  let naturalWidth;
 
   sizeSlider.value = String(appState.imageSize);
   sizeOutput.value = appState.imageSize + "%";
@@ -374,9 +374,9 @@ function renderSize() {
 }
 
 function getExportScale() {
-  var desiredScale = (appState.imageSize / 100) * 0.5;
-  var containerWidth = shortcutPreview.clientWidth;
-  var naturalWidth = shortcutPreviewContent.scrollWidth;
+  const desiredScale = (appState.imageSize / 100) * 0.5;
+  const containerWidth = shortcutPreview.clientWidth;
+  const naturalWidth = shortcutPreviewContent.scrollWidth;
 
   if (containerWidth > 0 && naturalWidth > 0) {
     return Math.min(desiredScale, containerWidth / naturalWidth);
@@ -386,14 +386,14 @@ function getExportScale() {
 }
 
 function getCanvasFont(size, isPreviewLabel) {
-  var family = isPreviewLabel ? PREVIEW_LABEL_FONT_FAMILY : '"' + appState.font + '", sans-serif';
-  var weight = isPreviewLabel ? PREVIEW_LABEL_FONT_WEIGHT : KEYCAP_FONT_WEIGHT;
+  const family = isPreviewLabel ? PREVIEW_LABEL_FONT_FAMILY : '"' + appState.font + '", sans-serif';
+  const weight = isPreviewLabel ? PREVIEW_LABEL_FONT_WEIGHT : KEYCAP_FONT_WEIGHT;
 
   return weight + " " + size + "px " + family;
 }
 
 function drawRoundedRect(context, x, y, width, height, radius) {
-  var actualRadius = Math.min(radius, width / 2, height / 2);
+  const actualRadius = Math.min(radius, width / 2, height / 2);
 
   context.beginPath();
   context.moveTo(x + actualRadius, y);
@@ -445,8 +445,8 @@ function getPreviewThemeTokens() {
 }
 
 function buildExportItems() {
-  var items = [];
-  var i;
+  const items = [];
+  let i;
 
   for (i = 0; i < appState.shortcut.length; i += 1) {
     items.push({
@@ -466,41 +466,40 @@ function buildExportItems() {
 }
 
 function exportShortcutImage() {
-  var scale = getExportScale();
-  var items = buildExportItems();
-  var tokens = getPreviewThemeTokens();
-  var canvas;
-  var context;
-  var keyFontSize;
-  var separatorFontSize;
-  var keyPaddingX;
-  var keyPaddingY;
-  var itemGap;
-  var paddingX;
-  var paddingTop;
-  var paddingBottom;
-  var rowHeight;
-  var contentWidth;
-  var x;
-  var y;
-  var i;
-  var item;
-  var metrics;
-  var keyWidth;
-  var dataUrl;
-  var downloadLink;
-  var cornerRadius;
-  var showSoftTopHighlight;
-  var showSoftBottomInset;
-  var exportWidth;
-  var exportHeight;
-  var renderScale;
-  var outputCanvas;
-  var outputContext;
-  var shadowBlurValue;
-  var shadowOffsetYValue;
-  var bottomInsetHeight;
-  var bottomGradient;
+  const scale = getExportScale();
+  const items = buildExportItems();
+  const tokens = getPreviewThemeTokens();
+  let canvas;
+  let context;
+  let keyFontSize;
+  let separatorFontSize;
+  let keyPaddingX;
+  let keyPaddingY;
+  let itemGap;
+  let paddingX;
+  let paddingTop;
+  let paddingBottom;
+  let rowHeight;
+  let contentWidth;
+  let x;
+  let y;
+  let i;
+  let item;
+  let metrics;
+  let dataUrl;
+  let downloadLink;
+  let cornerRadius;
+  let showSoftTopHighlight;
+  let showSoftBottomInset;
+  let exportWidth;
+  let exportHeight;
+  let renderScale;
+  let outputCanvas;
+  let outputContext;
+  let shadowBlurValue;
+  let shadowOffsetYValue;
+  let bottomInsetHeight;
+  let bottomGradient;
 
   if (items.length === 0) {
     return;
@@ -581,7 +580,7 @@ function exportShortcutImage() {
       drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
       context.stroke();
     } else {
-      var gradient = context.createLinearGradient(x, y, x, y + item.height);
+      const gradient = context.createLinearGradient(x, y, x, y + item.height);
 
       if (appState.keycapStyle === "flat") {
         gradient.addColorStop(0, tokens.flatFill);
