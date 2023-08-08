@@ -17,6 +17,18 @@ Everything runs entirely in the browser with no backend.
 - Multiple CSS-based key-cap styles
 - Transparent PNG export
 
+## Use cases
+
+- Tutorial creators and educators who need to add clear shortcut images to YouTube videos, online courses, blog posts, or documentation.
+- Technical writers and documentation teams who want to insert consistent shortcut keys in READMEs, Notion pages, Confluence, or product docs.
+- Software developers that create visuals for their own project's documentation, release notes, or feature announcements.
+- UI/UX designers showing keyboard interactions in design handoffs, prototypes, or style guides.
+- Content creators (bloggers, streamers, course makers) that make shortcut graphics for software tutorials.
+- Internal company wikis and training materials.
+- Accessibility and inclusion: these shortcuts provide visual representations of keyboard navigation for users who prefer or require non-mouse interaction.
+- Social media posts that include shortcut images when explaining tips and tricks.
+- Presentation slides (PowerPoint, Keynote, Google Slides) for talks and workshops.
+
 ## Project structure
 
 - `index.html`: Main page structure and controls
