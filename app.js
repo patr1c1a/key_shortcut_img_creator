@@ -117,20 +117,20 @@ function normalizeManualKey(part) {
   const trimmed = part.trim();
   const lowerPart = trimmed.toLowerCase();
   const manualKeyMap = {
-    control: "Ctrl",
+    control: "Control",
     ctrl: "Ctrl",
     alt: "Alt",
     altgr: "AltGr",
     shift: "Shift",
     win: "Win",
-    meta: "Win",
+    meta: "Meta",
     command: "Command",
     cmd: "Cmd",
     option: "Option",
     backspace: "Backspace",
     delete: "Delete",
     esc: "Esc",
-    escape: "Esc",
+    escape: "Escape",
     space: "Space",
     up: "Up",
     down: "Down",
@@ -245,12 +245,20 @@ function getDisplayKey(key) {
     Control: "Ctrl",
     Ctrl: "Ctrl",
     Alt: "Alt",
+    AltGr: "AltGr",
     Option: "Alt",
     Shift: "Shift",
     Win: "Win",
     Meta: "Win",
     Cmd: "Win",
-    Command: "Win"
+    Command: "Win",
+    Backspace: "Backspace",
+    Delete: "Delete",
+    Enter: "Enter",
+    Up: "Up",
+    Down: "Down",
+    Left: "Left",
+    Right: "Right"
   };
   const macLabels = {
     Control: "Control",
@@ -276,7 +284,6 @@ function getDisplayKey(key) {
     Backspace: "\u232B",
     Delete: "\u2326",
     Enter: "\u21A9",
-    Escape: "\u238B",
     Up: "\u2191",
     Down: "\u2193",
     Left: "\u2190",
