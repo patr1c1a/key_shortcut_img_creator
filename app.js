@@ -211,8 +211,10 @@ function buildAutoShortcut(nextKey) {
   }
 
   if (!hasActiveModifiers(currentKeyboardEvent) && hasRegularKey && currentKeys.length > 1) {
-    // starting a fresh non-modifier after a completed combo should replace the old capture.
-    return [nextKey];
+    // only reset if the combo started with a modifier key
+    if (isModifierKey(currentKeys[0])) {
+      return [nextKey];
+    }
   }
 
   if (!isModifierKey(currentKeys[0]) && currentKeys[0] === nextKey) {
