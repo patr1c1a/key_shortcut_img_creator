@@ -266,6 +266,7 @@ select,
 }
 
 .preview-panel {
+  min-width: 0;
   padding: 1.5rem;
   display: grid;
   align-content: start;
@@ -284,6 +285,7 @@ select,
 }
 
 .shortcut-card {
+  overflow: hidden;
   width: min(100%, 42rem);
   padding: 1.4rem;
   border-radius: 1.75rem;
