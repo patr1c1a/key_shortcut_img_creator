@@ -1,4 +1,6 @@
 (function () {
+"use strict";
+
 const appState = {
   shortcut: ["Ctrl", "Shift", "P"],
   mode: "auto",
@@ -32,7 +34,29 @@ const exportButton = document.querySelector("[data-export-button]");
 const PREVIEW_LABEL_FONT_FAMILY = "Manrope, sans-serif";
 const PREVIEW_LABEL_FONT_WEIGHT = "500";
 const KEYCAP_FONT_WEIGHT = "700";
-const EXPORT_SUPERSAMPLE_SCALE = 2;
+const EXPORT_CONFIG = {
+  KEY_FONT_SIZE_BASE: 42,
+  SEPARATOR_FONT_SIZE_BASE: 40,
+  KEY_PADDING_X: 24,
+  KEY_PADDING_Y: 18,
+  ITEM_GAP: 18,
+  PADDING_X: 18,
+  PADDING_TOP: 22,
+  PADDING_BOTTOM: 16,
+  KEY_MIN_WIDTH: 53,
+  ROW_HEIGHT_MULTIPLIER: 1.12,
+  CORNER_RADIUS_RATIO: 0.32,
+  OUTLINE_WIDTH: 2,
+  SOFT_SHADOW_BLUR: 10,
+  SOFT_SHADOW_OFFSET_Y: 8,
+  SOFT_TOP_HIGHLIGHT_INSET_X: 6,
+  SOFT_TOP_HIGHLIGHT_OFFSET_Y: 2,
+  SOFT_BOTTOM_INSET_INSET_X: 6,
+  SOFT_BOTTOM_INSET_OFFSET_Y: 3,
+  SOFT_DARK_BOTTOM_GRADIENT_HEIGHT: 14,
+  EXPORT_SCALE_FACTOR: 0.5,
+  SUPERSAMPLE_SCALE: 2,
+};
 const modifierKeys = {
   Ctrl: true,
   Shift: true,
@@ -153,10 +177,12 @@ function buildAutoShortcut(nextKey) {
 
   if (isModifierKey(nextKey)) {
     if (nextKey === "AltGr") {
+      // AltGr often arrives with synthetic Ctrl/Alt noise, so normalize that away first.
       currentKeys = currentKeys.filter(function (key) {
         return key !== "Ctrl" && key !== "Alt" && key !== "AltGr";
       });
 
+      // if a full combo already exists, keep at most the leading modifier before adding AltGr.
       if (currentKeys.length >= 2 || hasRegularKey) {
         currentKeys = currentKeys.filter(isModifierKey).slice(0, 1);
       }
@@ -166,11 +192,13 @@ function buildAutoShortcut(nextKey) {
     }
 
     if (currentKeys.length === 1 && !firstKeyIsModifier) {
+      // allow combos that start with a regular key and then add one modifier.
       currentKeys.push(nextKey);
       return currentKeys;
     }
 
     if (hasRegularKey || currentKeys.length >= 2) {
+      // once a combo is "full", a new modifier starts a fresh capture.
       return [nextKey];
     }
 
@@ -183,6 +211,7 @@ function buildAutoShortcut(nextKey) {
   }
 
   if (!hasActiveModifiers(currentKeyboardEvent) && hasRegularKey && currentKeys.length > 1) {
+    // starting a fresh non-modifier after a completed combo should replace the old capture.
     return [nextKey];
   }
 
@@ -374,7 +403,7 @@ function renderSize() {
 }
 
 function getExportScale() {
-  const desiredScale = (appState.imageSize / 100) * 0.5;
+  const desiredScale = (appState.imageSize / 100) * EXPORT_CONFIG.EXPORT_SCALE_FACTOR;
   const containerWidth = shortcutPreview.clientWidth;
   const naturalWidth = shortcutPreviewContent.scrollWidth;
 
@@ -466,14 +495,14 @@ function buildExportItems() {
 }
 
 function calculateExportDimensions(items, scale) {
-  const keyFontSize = Math.round(42 * scale);
-  const keyPaddingX = Math.round(24 * scale);
-  const keyPaddingY = Math.round(18 * scale);
-  const itemGap = Math.round(18 * scale);
-  const paddingX = Math.round(18 * scale);
-  const paddingTop = Math.round(22 * scale);
-  const paddingBottom = Math.round(16 * scale);
-  const rowHeight = Math.round((keyFontSize + keyPaddingY * 2) * 1.12);
+  const keyFontSize = Math.round(EXPORT_CONFIG.KEY_FONT_SIZE_BASE * scale);
+  const keyPaddingX = Math.round(EXPORT_CONFIG.KEY_PADDING_X * scale);
+  const keyPaddingY = Math.round(EXPORT_CONFIG.KEY_PADDING_Y * scale);
+  const itemGap = Math.round(EXPORT_CONFIG.ITEM_GAP * scale);
+  const paddingX = Math.round(EXPORT_CONFIG.PADDING_X * scale);
+  const paddingTop = Math.round(EXPORT_CONFIG.PADDING_TOP * scale);
+  const paddingBottom = Math.round(EXPORT_CONFIG.PADDING_BOTTOM * scale);
+  const rowHeight = Math.round((keyFontSize + keyPaddingY * 2) * EXPORT_CONFIG.ROW_HEIGHT_MULTIPLIER);
   const measureCanvas = document.createElement("canvas");
   const measureContext = measureCanvas.getContext("2d", { alpha: true });
   let contentWidth = 0;
@@ -490,7 +519,10 @@ function calculateExportDimensions(items, scale) {
     if (item.type === "separator") {
       item.width = Math.ceil(metrics.width);
     } else {
-      item.width = Math.max(Math.ceil(metrics.width) + keyPaddingX * 2, Math.round(53 * scale));
+      item.width = Math.max(
+        Math.ceil(metrics.width) + keyPaddingX * 2,
+        Math.round(EXPORT_CONFIG.KEY_MIN_WIDTH * scale)
+      );
       item.height = rowHeight;
     }
 
@@ -503,7 +535,7 @@ function calculateExportDimensions(items, scale) {
 
   return {
     keyFontSize: keyFontSize,
-    separatorFontSize: Math.round(40 * scale),
+    separatorFontSize: Math.round(EXPORT_CONFIG.SEPARATOR_FONT_SIZE_BASE * scale),
     itemGap: itemGap,
     paddingX: paddingX,
     paddingTop: paddingTop,
@@ -516,7 +548,7 @@ function calculateExportDimensions(items, scale) {
 
 function createHighResCanvas(width, height, scale) {
   const canvas = document.createElement("canvas");
-  const renderScale = scale || EXPORT_SUPERSAMPLE_SCALE;
+  const renderScale = scale || EXPORT_CONFIG.SUPERSAMPLE_SCALE;
   let context;
 
   canvas.width = width * renderScale;
@@ -535,7 +567,7 @@ function createHighResCanvas(width, height, scale) {
 function drawSeparator(context, item, x, y, tokens, scale, rowHeight) {
   let metrics;
 
-  context.font = getCanvasFont(Math.round(40 * scale), false);
+  context.font = getCanvasFont(Math.round(EXPORT_CONFIG.SEPARATOR_FONT_SIZE_BASE * scale), false);
   context.fillStyle = tokens.separatorColor;
   context.textBaseline = "alphabetic";
   context.textAlign = "center";
@@ -548,7 +580,7 @@ function drawSeparator(context, item, x, y, tokens, scale, rowHeight) {
 }
 
 function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyFontSize) {
-  const cornerRadius = Math.round(item.height * 0.32);
+  const cornerRadius = Math.round(item.height * EXPORT_CONFIG.CORNER_RADIUS_RATIO);
   const showSoftTopHighlight = appState.theme === "dark";
   const showSoftBottomInset = appState.theme !== "dark";
   let metrics;
@@ -558,7 +590,10 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
   let bottomGradient;
 
   if (style === "outline") {
-    context.lineWidth = Math.max(2, Math.round(2 * scale));
+    context.lineWidth = Math.max(
+      EXPORT_CONFIG.OUTLINE_WIDTH,
+      Math.round(EXPORT_CONFIG.OUTLINE_WIDTH * scale)
+    );
     context.strokeStyle = tokens.outlineBorder;
     drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
     context.stroke();
@@ -572,8 +607,8 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
     } else {
       gradient.addColorStop(0, tokens.softGradientTop);
       gradient.addColorStop(1, tokens.softGradientBottom);
-      shadowBlurValue = Math.round(10 * scale * renderScale);
-      shadowOffsetYValue = Math.round(8 * scale * renderScale);
+      shadowBlurValue = Math.round(EXPORT_CONFIG.SOFT_SHADOW_BLUR * scale * renderScale);
+      shadowOffsetYValue = Math.round(EXPORT_CONFIG.SOFT_SHADOW_OFFSET_Y * scale * renderScale);
       context.shadowColor = tokens.softShadow;
       context.shadowBlur = shadowBlurValue;
       context.shadowOffsetY = shadowOffsetYValue;
@@ -596,16 +631,28 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
         context.strokeStyle = tokens.softHighlight;
         context.lineWidth = 1;
         context.beginPath();
-        context.moveTo(x + Math.round(6 * scale), y + Math.round(2 * scale));
-        context.lineTo(x + item.width - Math.round(6 * scale), y + Math.round(2 * scale));
+        context.moveTo(
+          x + Math.round(EXPORT_CONFIG.SOFT_TOP_HIGHLIGHT_INSET_X * scale),
+          y + Math.round(EXPORT_CONFIG.SOFT_TOP_HIGHLIGHT_OFFSET_Y * scale)
+        );
+        context.lineTo(
+          x + item.width - Math.round(EXPORT_CONFIG.SOFT_TOP_HIGHLIGHT_INSET_X * scale),
+          y + Math.round(EXPORT_CONFIG.SOFT_TOP_HIGHLIGHT_OFFSET_Y * scale)
+        );
         context.stroke();
       }
 
       if (showSoftBottomInset) {
         context.strokeStyle = tokens.softBottomInset;
         context.beginPath();
-        context.moveTo(x + Math.round(6 * scale), y + item.height - Math.round(3 * scale));
-        context.lineTo(x + item.width - Math.round(6 * scale), y + item.height - Math.round(3 * scale));
+        context.moveTo(
+          x + Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_INSET_X * scale),
+          y + item.height - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_OFFSET_Y * scale)
+        );
+        context.lineTo(
+          x + item.width - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_INSET_X * scale),
+          y + item.height - Math.round(EXPORT_CONFIG.SOFT_BOTTOM_INSET_OFFSET_Y * scale)
+        );
         context.stroke();
       } else {
         context.save();
@@ -613,7 +660,7 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
         context.clip();
         bottomGradient = context.createLinearGradient(
           x,
-          y + item.height - Math.round(14 * scale),
+          y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
           x,
           y + item.height
         );
@@ -622,9 +669,9 @@ function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyF
         context.fillStyle = bottomGradient;
         context.fillRect(
           x,
-          y + item.height - Math.round(14 * scale),
+          y + item.height - Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale),
           item.width,
-          Math.round(14 * scale)
+          Math.round(EXPORT_CONFIG.SOFT_DARK_BOTTOM_GRADIENT_HEIGHT * scale)
         );
         context.restore();
       }
@@ -651,7 +698,7 @@ function exportShortcutImage() {
   const highRes = createHighResCanvas(
     dimensions.exportWidth,
     dimensions.exportHeight,
-    EXPORT_SUPERSAMPLE_SCALE
+    EXPORT_CONFIG.SUPERSAMPLE_SCALE
   );
   const canvas = highRes.canvas;
   const context = highRes.context;
