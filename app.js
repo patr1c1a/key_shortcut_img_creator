@@ -465,69 +465,27 @@ function buildExportItems() {
   return items;
 }
 
-function exportShortcutImage() {
-  const scale = getExportScale();
-  const items = buildExportItems();
-  const tokens = getPreviewThemeTokens();
-  let canvas;
-  let context;
-  let keyFontSize;
-  let separatorFontSize;
-  let keyPaddingX;
-  let keyPaddingY;
-  let itemGap;
-  let paddingX;
-  let paddingTop;
-  let paddingBottom;
-  let rowHeight;
-  let contentWidth;
-  let x;
-  let y;
+function calculateExportDimensions(items, scale) {
+  const keyFontSize = Math.round(42 * scale);
+  const keyPaddingX = Math.round(24 * scale);
+  const keyPaddingY = Math.round(18 * scale);
+  const itemGap = Math.round(18 * scale);
+  const paddingX = Math.round(18 * scale);
+  const paddingTop = Math.round(22 * scale);
+  const paddingBottom = Math.round(16 * scale);
+  const rowHeight = Math.round((keyFontSize + keyPaddingY * 2) * 1.12);
+  const measureCanvas = document.createElement("canvas");
+  const measureContext = measureCanvas.getContext("2d", { alpha: true });
+  let contentWidth = 0;
   let i;
   let item;
   let metrics;
-  let dataUrl;
-  let downloadLink;
-  let cornerRadius;
-  let showSoftTopHighlight;
-  let showSoftBottomInset;
-  let exportWidth;
-  let exportHeight;
-  let renderScale;
-  let outputCanvas;
-  let outputContext;
-  let shadowBlurValue;
-  let shadowOffsetYValue;
-  let bottomInsetHeight;
-  let bottomGradient;
 
-  if (items.length === 0) {
-    return;
-  }
-
-  keyFontSize = Math.round(42 * scale);
-  separatorFontSize = Math.round(40 * scale);
-  keyPaddingX = Math.round(24 * scale);
-  keyPaddingY = Math.round(18 * scale);
-  itemGap = Math.round(18 * scale);
-  paddingX = Math.round(18 * scale);
-  paddingTop = Math.round(22 * scale);
-  paddingBottom = Math.round(16 * scale);
-  rowHeight = Math.round((keyFontSize + keyPaddingY * 2) * 1.12);
-  contentWidth = 0;
-  cornerRadius = Math.round(rowHeight * 0.32);
-  showSoftTopHighlight = appState.theme === "dark";
-  showSoftBottomInset = appState.theme !== "dark";
-  bottomInsetHeight = Math.max(4, Math.round(5 * scale));
-
-  canvas = document.createElement("canvas");
-  context = canvas.getContext("2d", { alpha: true });
-
-  context.font = getCanvasFont(keyFontSize, false);
+  measureContext.font = getCanvasFont(keyFontSize, false);
 
   for (i = 0; i < items.length; i += 1) {
     item = items[i];
-    metrics = context.measureText(item.value);
+    metrics = measureContext.measureText(item.value);
 
     if (item.type === "separator") {
       item.width = Math.ceil(metrics.width);
@@ -543,131 +501,204 @@ function exportShortcutImage() {
     }
   }
 
-  exportWidth = contentWidth + paddingX * 2;
-  exportHeight = paddingTop + rowHeight + paddingBottom;
-  renderScale = EXPORT_SUPERSAMPLE_SCALE;
+  return {
+    keyFontSize: keyFontSize,
+    separatorFontSize: Math.round(40 * scale),
+    itemGap: itemGap,
+    paddingX: paddingX,
+    paddingTop: paddingTop,
+    paddingBottom: paddingBottom,
+    rowHeight: rowHeight,
+    exportWidth: contentWidth + paddingX * 2,
+    exportHeight: paddingTop + rowHeight + paddingBottom
+  };
+}
 
-  canvas.width = exportWidth * renderScale;
-  canvas.height = exportHeight * renderScale;
+function createHighResCanvas(width, height, scale) {
+  const canvas = document.createElement("canvas");
+  const renderScale = scale || EXPORT_SUPERSAMPLE_SCALE;
+  let context;
+
+  canvas.width = width * renderScale;
+  canvas.height = height * renderScale;
   context = canvas.getContext("2d", { alpha: true });
   context.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   context.clearRect(0, 0, canvas.width, canvas.height);
 
-  x = paddingX;
-  y = paddingTop;
+  return {
+    canvas: canvas,
+    context: context,
+    renderScale: renderScale
+  };
+}
+
+function drawSeparator(context, item, x, y, tokens, scale, rowHeight) {
+  let metrics;
+
+  context.font = getCanvasFont(Math.round(40 * scale), false);
+  context.fillStyle = tokens.separatorColor;
+  context.textBaseline = "alphabetic";
+  context.textAlign = "center";
+  metrics = context.measureText(item.value);
+  context.fillText(
+    item.value,
+    x + item.width / 2,
+    y + rowHeight / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
+  );
+}
+
+function drawKeyCap(context, item, x, y, tokens, scale, style, renderScale, keyFontSize) {
+  const cornerRadius = Math.round(item.height * 0.32);
+  const showSoftTopHighlight = appState.theme === "dark";
+  const showSoftBottomInset = appState.theme !== "dark";
+  let metrics;
+  let gradient;
+  let shadowBlurValue;
+  let shadowOffsetYValue;
+  let bottomGradient;
+
+  if (style === "outline") {
+    context.lineWidth = Math.max(2, Math.round(2 * scale));
+    context.strokeStyle = tokens.outlineBorder;
+    drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+    context.stroke();
+  } else {
+    gradient = context.createLinearGradient(x, y, x, y + item.height);
+
+    if (style === "flat") {
+      gradient.addColorStop(0, tokens.flatFill);
+      gradient.addColorStop(1, tokens.flatFill);
+      context.shadowColor = "transparent";
+    } else {
+      gradient.addColorStop(0, tokens.softGradientTop);
+      gradient.addColorStop(1, tokens.softGradientBottom);
+      shadowBlurValue = Math.round(10 * scale * renderScale);
+      shadowOffsetYValue = Math.round(8 * scale * renderScale);
+      context.shadowColor = tokens.softShadow;
+      context.shadowBlur = shadowBlurValue;
+      context.shadowOffsetY = shadowOffsetYValue;
+    }
+
+    context.fillStyle = gradient;
+    drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+    context.fill();
+    context.shadowColor = "transparent";
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+
+    context.lineWidth = 1;
+    context.strokeStyle = style === "flat" ? tokens.flatBorder : tokens.softBorder;
+    drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+    context.stroke();
+
+    if (style === "soft") {
+      if (showSoftTopHighlight) {
+        context.strokeStyle = tokens.softHighlight;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(x + Math.round(6 * scale), y + Math.round(2 * scale));
+        context.lineTo(x + item.width - Math.round(6 * scale), y + Math.round(2 * scale));
+        context.stroke();
+      }
+
+      if (showSoftBottomInset) {
+        context.strokeStyle = tokens.softBottomInset;
+        context.beginPath();
+        context.moveTo(x + Math.round(6 * scale), y + item.height - Math.round(3 * scale));
+        context.lineTo(x + item.width - Math.round(6 * scale), y + item.height - Math.round(3 * scale));
+        context.stroke();
+      } else {
+        context.save();
+        drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
+        context.clip();
+        bottomGradient = context.createLinearGradient(
+          x,
+          y + item.height - Math.round(14 * scale),
+          x,
+          y + item.height
+        );
+        bottomGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+        bottomGradient.addColorStop(1, tokens.softBottomInset);
+        context.fillStyle = bottomGradient;
+        context.fillRect(
+          x,
+          y + item.height - Math.round(14 * scale),
+          item.width,
+          Math.round(14 * scale)
+        );
+        context.restore();
+      }
+    }
+  }
+
+  context.font = getCanvasFont(keyFontSize, false);
+  context.fillStyle = style === "outline" ? tokens.outlineText : tokens.keycapText;
+  context.textBaseline = "alphabetic";
+  context.textAlign = "center";
+  metrics = context.measureText(item.value);
+  context.fillText(
+    item.value,
+    x + item.width / 2,
+    y + item.height / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
+  );
+}
+
+function exportShortcutImage() {
+  const scale = getExportScale();
+  const items = buildExportItems();
+  const tokens = getPreviewThemeTokens();
+  const dimensions = calculateExportDimensions(items, scale);
+  const highRes = createHighResCanvas(
+    dimensions.exportWidth,
+    dimensions.exportHeight,
+    EXPORT_SUPERSAMPLE_SCALE
+  );
+  const canvas = highRes.canvas;
+  const context = highRes.context;
+  const renderScale = highRes.renderScale;
+  const outputCanvas = document.createElement("canvas");
+  const outputContext = outputCanvas.getContext("2d", { alpha: true });
+  let x;
+  const y = dimensions.paddingTop;
+  let i;
+  let item;
+  let dataUrl;
+  let downloadLink;
+
+  if (items.length === 0) {
+    return;
+  }
+
+  x = dimensions.paddingX;
 
   for (i = 0; i < items.length; i += 1) {
     item = items[i];
 
     if (item.type === "separator") {
-      context.font = getCanvasFont(separatorFontSize, false);
-      context.fillStyle = tokens.separatorColor;
-      context.textBaseline = "alphabetic";
-      context.textAlign = "center";
-      metrics = context.measureText(item.value);
-      context.fillText(
-        item.value,
-        x + item.width / 2,
-        y + rowHeight / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
-      );
-      x += item.width + itemGap;
+      drawSeparator(context, item, x, y, tokens, scale, dimensions.rowHeight);
+      x += item.width + dimensions.itemGap;
       continue;
     }
 
-    if (appState.keycapStyle === "outline") {
-      context.lineWidth = Math.max(2, Math.round(2 * scale));
-      context.strokeStyle = tokens.outlineBorder;
-      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
-      context.stroke();
-    } else {
-      const gradient = context.createLinearGradient(x, y, x, y + item.height);
-
-      if (appState.keycapStyle === "flat") {
-        gradient.addColorStop(0, tokens.flatFill);
-        gradient.addColorStop(1, tokens.flatFill);
-        context.shadowColor = "transparent";
-      } else {
-        gradient.addColorStop(0, tokens.softGradientTop);
-        gradient.addColorStop(1, tokens.softGradientBottom);
-        shadowBlurValue = Math.round(10 * scale * renderScale);
-        shadowOffsetYValue = Math.round(8 * scale * renderScale);
-        context.shadowColor = tokens.softShadow;
-        context.shadowBlur = shadowBlurValue;
-        context.shadowOffsetY = shadowOffsetYValue;
-      }
-
-      context.fillStyle = gradient;
-      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
-      context.fill();
-      context.shadowColor = "transparent";
-      context.shadowBlur = 0;
-      context.shadowOffsetY = 0;
-
-      context.lineWidth = 1;
-      context.strokeStyle = appState.keycapStyle === "flat" ? tokens.flatBorder : tokens.softBorder;
-      drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
-      context.stroke();
-
-      if (appState.keycapStyle === "soft") {
-        if (showSoftTopHighlight) {
-          context.strokeStyle = tokens.softHighlight;
-          context.lineWidth = 1;
-          context.beginPath();
-          context.moveTo(x + Math.round(6 * scale), y + Math.round(2 * scale));
-          context.lineTo(x + item.width - Math.round(6 * scale), y + Math.round(2 * scale));
-          context.stroke();
-        }
-
-        if (showSoftBottomInset) {
-          context.strokeStyle = tokens.softBottomInset;
-          context.beginPath();
-          context.moveTo(x + Math.round(6 * scale), y + item.height - Math.round(3 * scale));
-          context.lineTo(x + item.width - Math.round(6 * scale), y + item.height - Math.round(3 * scale));
-          context.stroke();
-        } else {
-          context.save();
-          drawRoundedRect(context, x, y, item.width, item.height, cornerRadius);
-          context.clip();
-          bottomGradient = context.createLinearGradient(
-            x,
-            y + item.height - Math.round(14 * scale),
-            x,
-            y + item.height
-          );
-          bottomGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
-          bottomGradient.addColorStop(1, tokens.softBottomInset);
-          context.fillStyle = bottomGradient;
-          context.fillRect(
-            x,
-            y + item.height - Math.round(14 * scale),
-            item.width,
-            Math.round(14 * scale)
-          );
-          context.restore();
-        }
-      }
-    }
-
-    context.font = getCanvasFont(keyFontSize, false);
-    context.fillStyle = appState.keycapStyle === "outline" ? tokens.outlineText : tokens.keycapText;
-    context.textBaseline = "alphabetic";
-    context.textAlign = "center";
-    metrics = context.measureText(item.value);
-    context.fillText(
-      item.value,
-      x + item.width / 2,
-      y + item.height / 2 + ((metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2)
+    drawKeyCap(
+      context,
+      item,
+      x,
+      y,
+      tokens,
+      scale,
+      appState.keycapStyle,
+      renderScale,
+      dimensions.keyFontSize
     );
-    x += item.width + itemGap;
+    x += item.width + dimensions.itemGap;
   }
 
-  outputCanvas = document.createElement("canvas");
-  outputCanvas.width = exportWidth;
-  outputCanvas.height = exportHeight;
-  outputContext = outputCanvas.getContext("2d", { alpha: true });
+  outputCanvas.width = dimensions.exportWidth;
+  outputCanvas.height = dimensions.exportHeight;
   outputContext.imageSmoothingEnabled = true;
-  outputContext.clearRect(0, 0, exportWidth, exportHeight);
-  outputContext.drawImage(canvas, 0, 0, exportWidth, exportHeight);
+  outputContext.clearRect(0, 0, dimensions.exportWidth, dimensions.exportHeight);
+  outputContext.drawImage(canvas, 0, 0, dimensions.exportWidth, dimensions.exportHeight);
 
   dataUrl = outputCanvas.toDataURL("image/png");
   downloadLink = document.createElement("a");
