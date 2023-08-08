@@ -1,3 +1,4 @@
+(function () {
 const appState = {
   shortcut: ["Ctrl", "Shift", "P"],
   mode: "auto",
@@ -88,10 +89,47 @@ function normalizeKey(event) {
   return key;
 }
 
+function normalizeManualKey(part) {
+  var trimmed = part.trim();
+  var lowerPart = trimmed.toLowerCase();
+  var manualKeyMap = {
+    control: "Ctrl",
+    ctrl: "Ctrl",
+    alt: "Alt",
+    altgr: "AltGr",
+    shift: "Shift",
+    win: "Win",
+    meta: "Win",
+    command: "Command",
+    cmd: "Cmd",
+    option: "Option",
+    backspace: "Backspace",
+    delete: "Delete",
+    esc: "Esc",
+    escape: "Esc",
+    space: "Space",
+    up: "Up",
+    down: "Down",
+    left: "Left",
+    right: "Right",
+    enter: "Enter"
+  };
+
+  if (manualKeyMap[lowerPart]) {
+    return manualKeyMap[lowerPart];
+  }
+
+  if (trimmed.length === 1) {
+    return trimmed.toUpperCase();
+  }
+
+  return trimmed;
+}
+
 function parseManualShortcut(value) {
   return value
     .split("+")
-    .map((part) => part.trim())
+    .map(normalizeManualKey)
     .filter(Boolean);
 }
 
@@ -757,3 +795,4 @@ renderSize();
 renderShowPlus();
 renderSeparatorColor();
 renderMode();
+}());
