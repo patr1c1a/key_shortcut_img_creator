@@ -63,12 +63,27 @@ input[type="range"] {
   padding: 1.5rem 0 0;
 }
 
+.page-header-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .page-header h1,
 .panel-heading h2,
 .preview-header h2 {
   margin: 0;
   font-size: clamp(1.6rem, 2vw, 2.3rem);
   line-height: 1.05;
+}
+
+.language-switcher {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 9rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
 }
 
 .page-copy {
@@ -441,6 +456,10 @@ select,
 }
 
 @media (max-width: 900px) {
+  .page-header-top {
+    display: grid;
+  }
+
   .site-shell {
     grid-template-columns: 1fr;
   }

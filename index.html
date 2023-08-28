@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Free tool to create clean keyboard shortcut images for tutorials, docs, videos, etc. Supports Windows, macOS symbols, light/dark themes, different fonts and transparent PNG export.">
+  <meta name="description" content="Free tool to create clean keyboard shortcut images for tutorials, docs, videos, etc. Supports Windows, macOS symbols, light/dark themes, different fonts and transparent PNG export." data-i18n-content="metaDescription">
   <title>Shortcut Key Image Creator • Keyboard Shortcut Visuals</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,28 +12,33 @@
 </head>
 <body>
   <div class="page-header">
-    <h1>Shortcut Key Image Creator</h1>
+    <div class="page-header-top">
+      <h1 data-i18n="appTitle">Shortcut Key Image Creator</h1>
+      <label class="language-switcher">
+        <select data-language-select></select>
+      </label>
+    </div>
     <p class="page-copy">
-      Create clean, professional keyboard shortcut images in seconds.<br>
-      Perfect for tutorials, documentation, videos, and presentations.
+      <span data-i18n="heroLine1">Create clean, professional keyboard shortcut images in seconds.</span><br>
+      <span data-i18n="heroLine2">Perfect for tutorials, documentation, videos, and presentations.</span>
     </p>
   </div>
 
   <div class="site-shell">
     <aside class="panel controls-panel">
       <div class="panel-heading">
-        <h2>Select style</h2>
+        <h2 data-i18n="selectStyle">Select style</h2>
       </div>
 
       <section class="control-group">
-        <h2>Capture Mode</h2>
-        <div class="segmented-control" aria-label="Shortcut entry mode">
-          <button type="button" class="segment is-active" data-mode-button="auto" aria-pressed="true">Auto Detect</button>
-          <button type="button" class="segment" data-mode-button="manual" aria-pressed="false">Manual</button>
+        <h2 data-i18n="captureMode">Capture Mode</h2>
+        <div class="segmented-control" aria-label="Shortcut entry mode" data-i18n-aria-label="shortcutEntryMode">
+          <button type="button" class="segment is-active" data-mode-button="auto" aria-pressed="true" data-i18n="autoDetect">Auto Detect</button>
+          <button type="button" class="segment" data-mode-button="manual" aria-pressed="false" data-i18n="manual">Manual</button>
         </div>
         <div class="auto-entry" data-auto-entry>
           <label class="field">
-            <span>Platform Style</span>
+            <span data-i18n="platformStyle">Platform Style</span>
             <select data-platform-select>
               <option value="windows" selected>Windows / Linux</option>
               <option value="mac">macOS (Text)</option>
@@ -43,11 +48,12 @@
         </div>
         <div class="manual-entry is-hidden" data-manual-entry>
           <label class="field" for="manual-shortcut">
-            <span>Manual Shortcut</span>
+            <span data-i18n="manualShortcut">Manual Shortcut</span>
             <input
               id="manual-shortcut"
               type="text"
               placeholder="Example: Ctrl+Shift+P"
+              data-i18n-placeholder="manualPlaceholder"
               disabled
             >
           </label>
@@ -55,16 +61,16 @@
       </section>
 
       <section class="control-group">
-        <h2>Display</h2>
+        <h2 data-i18n="display">Display</h2>
         <label class="field">
-          <span>Theme</span>
+          <span data-i18n="theme">Theme</span>
           <select data-theme-select>
-            <option value="light" selected>Light</option>
-            <option value="dark">Dark</option>
+            <option value="light" selected data-i18n="light">Light</option>
+            <option value="dark" data-i18n="dark">Dark</option>
           </select>
         </label>
         <label class="field">
-          <span>Font</span>
+          <span data-i18n="font">Font</span>
           <select data-font-select>
             <option value="Abel">Abel</option>
             <option value="Acme">Acme</option>
@@ -82,10 +88,10 @@
         </label>
         <label class="checkbox-field">
           <input type="checkbox" checked data-show-plus-toggle>
-          <span>Show + between keys</span>
+          <span data-i18n="showPlus">Show + between keys</span>
         </label>
         <label class="field plus-color-field" for="plus-color" data-plus-color-field>
-          <span>Separator Color</span>
+          <span data-i18n="separatorColor">Separator Color</span>
           <input
             id="plus-color"
             class="range-input range-input-neutral"
@@ -100,22 +106,22 @@
       </section>
 
       <section class="control-group">
-        <h2>Key Cap Styling</h2>
+        <h2 data-i18n="keyCapStyling">Key Cap Styling</h2>
         <label class="field">
-          <span>Cap Style</span>
+          <span data-i18n="capStyle">Cap Style</span>
           <select data-keycap-style-select>
-            <option value="soft" selected>Soft</option>
-            <option value="flat">Flat</option>
-            <option value="outline">Outline</option>
+            <option value="soft" selected data-i18n="soft">Soft</option>
+            <option value="flat" data-i18n="flat">Flat</option>
+            <option value="outline" data-i18n="outline">Outline</option>
           </select>
         </label>
       </section>
 
       <section class="control-group">
-        <h2>Size</h2>
+        <h2 data-i18n="size">Size</h2>
         <label class="field" for="image-size">
           <span class="range-label">
-            <span>Image Size</span>
+            <span data-i18n="imageSize">Image Size</span>
             <output for="image-size" data-size-output>100%</output>
           </span>
           <input
@@ -134,35 +140,36 @@
 
     <main class="panel preview-panel">
       <div class="preview-header">
-        <h2>Live Preview</h2>
+        <h2 data-i18n="livePreview">Live Preview</h2>
       </div>
 
       <div class="preview-stage">
         <div class="shortcut-card" data-theme="light" data-cap-style="soft" data-shortcut-card>
           <p class="preview-label" data-preview-label>Preview (Auto Detect)</p>
-          <div class="shortcut-preview" aria-label="Shortcut preview" data-shortcut-preview>
+          <div class="shortcut-preview" aria-label="Shortcut preview" data-i18n-aria-label="shortcutPreview" data-shortcut-preview>
             <div class="shortcut-preview-content" data-shortcut-preview-content></div>
           </div>
         </div>
       </div>
 
-      <button type="button" class="export-button" data-export-button>Export Transparent PNG</button>
+      <button type="button" class="export-button" data-export-button data-i18n="exportPng">Export Transparent PNG</button>
     </main>
   </div>
 
   <footer class="site-footer">
     <p>
-      • Author: Patricia E. Miguel
+      • <span data-i18n="author">Author</span>: Patricia E. Miguel
     </p>
     <p>
-      • <a href="https://github.com/patr1c1a/key_shortcut_img_creator/issues/new?template=bug_report.md" target="_blank" rel="noopener noreferrer">Report bug</a>
+      • <a href="https://github.com/patr1c1a/key_shortcut_img_creator/issues/new?template=bug_report.md" target="_blank" rel="noopener noreferrer" data-i18n="reportBug">Report bug</a>
     </p>
   </footer>
 
   <!-- GitHub Ribbon -->
   <a href="https://github.com/patr1c1a/key_shortcut_img_creator" 
     class="github-corner" 
-    aria-label="View source on GitHub" 
+    aria-label="View source on GitHub"
+    data-i18n-aria-label="viewSource"
     target="_blank" 
     rel="noopener noreferrer">
     <svg width="80" height="80" viewBox="0 0 250 250" style="fill:#151513; color:#fff; position: absolute; top: 0; border: 0; right: 0;" aria-hidden="true">

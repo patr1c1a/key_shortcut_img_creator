@@ -1,6 +1,13 @@
 (function () {
 "use strict";
 
+const DEFAULT_LANGUAGE = "en";
+const supportedLanguages = [
+  { code: "en", labelKey: "languageEnglish" },
+  { code: "es", labelKey: "languageSpanish" },
+];
+const loadedLanguages = {};
+
 const appState = {
   shortcut: ["Ctrl", "Shift", "P"],
   mode: "auto",
@@ -11,8 +18,10 @@ const appState = {
   showPlus: true,
   plusColor: 50,
   keycapStyle: "soft",
+  language: getInitialLanguage(),
 };
 
+const languageSelect = document.querySelector("[data-language-select]");
 const modeButtons = document.querySelectorAll("[data-mode-button]");
 const autoEntry = document.querySelector("[data-auto-entry]");
 const manualEntry = document.querySelector("[data-manual-entry]");
@@ -68,6 +77,79 @@ const modifierKeys = {
   Command: true,
   Option: true,
 };
+
+function normalizeLanguage(language) {
+  const languageCode = String(language || "").toLowerCase().split("-")[0];
+  let i;
+
+  for (i = 0; i < supportedLanguages.length; i += 1) {
+    if (supportedLanguages[i].code === languageCode) {
+      return languageCode;
+    }
+  }
+
+  return DEFAULT_LANGUAGE;
+}
+
+function getInitialLanguage() {
+  const browserLanguages = navigator.languages && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || "en"];
+  let i;
+
+  for (i = 0; i < browserLanguages.length; i += 1) {
+    if (normalizeLanguage(browserLanguages[i]) !== DEFAULT_LANGUAGE) {
+      return normalizeLanguage(browserLanguages[i]);
+    }
+  }
+
+  return DEFAULT_LANGUAGE;
+}
+
+function getTranslations(language) {
+  return (window.shortcutTranslations && window.shortcutTranslations[language]) || {};
+}
+
+function loadLanguage(language) {
+  const normalizedLanguage = normalizeLanguage(language);
+  const existingTranslation = getTranslations(normalizedLanguage);
+
+  if (loadedLanguages[normalizedLanguage] || Object.keys(existingTranslation).length > 0) {
+    loadedLanguages[normalizedLanguage] = true;
+    return Promise.resolve();
+  }
+
+  return new Promise(function (resolve) {
+    const script = document.createElement("script");
+
+    script.src = "locales/" + normalizedLanguage + ".js";
+    script.onload = function () {
+      loadedLanguages[normalizedLanguage] = true;
+      resolve();
+    };
+    script.onerror = function () {
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function loadLanguageSet(language) {
+  return loadLanguage(DEFAULT_LANGUAGE).then(function () {
+    if (language === DEFAULT_LANGUAGE) {
+      return undefined;
+    }
+
+    return loadLanguage(language);
+  });
+}
+
+function translate(key) {
+  const activeTranslations = getTranslations(appState.language);
+  const fallbackTranslations = getTranslations(DEFAULT_LANGUAGE);
+
+  return activeTranslations[key] || fallbackTranslations[key] || "";
+}
 
 function normalizeDeadKey(code) {
   const deadKeyMap = {
@@ -323,8 +405,8 @@ function renderShortcut() {
     const emptyState = document.createElement("span");
     emptyState.className = "empty-preview";
     emptyState.textContent = appState.mode === "manual"
-      ? "Type a shortcut to preview it."
-      : "Press keys to build a shortcut.";
+      ? translate("emptyManual")
+      : translate("emptyAuto");
     shortcutPreviewContent.append(emptyState);
     renderSize();
     return;
@@ -383,6 +465,52 @@ function renderSeparatorColor() {
 
   plusColorSlider.value = String(appState.plusColor);
   shortcutPreviewContent.style.setProperty("--separator-preview-color", getPlusColor());
+}
+
+function renderLanguage() {
+  document.documentElement.lang = appState.language;
+  document.title = translate("documentTitle");
+
+  if (languageSelect) {
+    renderLanguageOptions();
+    languageSelect.value = appState.language;
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach(function (element) {
+    element.textContent = translate(element.dataset.i18n);
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
+    element.setAttribute("placeholder", translate(element.dataset.i18nPlaceholder));
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
+    element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
+  });
+
+  document.querySelectorAll("[data-i18n-content]").forEach(function (element) {
+    element.setAttribute("content", translate(element.dataset.i18nContent));
+  });
+}
+
+function renderLanguageOptions() {
+  const selectedLanguage = languageSelect.value || appState.language;
+
+  languageSelect.replaceChildren();
+  supportedLanguages.forEach(function (language) {
+    const option = document.createElement("option");
+
+    option.value = language.code;
+    option.textContent = translate(language.labelKey);
+    languageSelect.append(option);
+  });
+  languageSelect.value = selectedLanguage;
+}
+
+function renderPreviewLabel() {
+  previewLabel.textContent = appState.mode === "manual"
+    ? translate("previewManual")
+    : translate("previewAuto");
 }
 
 function renderSize() {
@@ -766,7 +894,7 @@ function renderMode() {
   autoEntry.classList.toggle("is-hidden", isManual);
   manualEntry.classList.toggle("is-hidden", !isManual);
   manualInput.disabled = !isManual;
-  previewLabel.textContent = isManual ? "Preview (Manual)" : "Preview (Auto Detect)";
+  renderPreviewLabel();
 
   if (isManual) {
     appState.shortcut = parseManualShortcut(manualInput.value);
@@ -775,6 +903,23 @@ function renderMode() {
   }
 
   renderShortcut();
+}
+
+function setLanguage(language) {
+  const nextLanguage = normalizeLanguage(language);
+
+  loadLanguageSet(nextLanguage).then(function () {
+    appState.language = nextLanguage;
+    renderLanguage();
+    renderPreviewLabel();
+    renderShortcut();
+  });
+}
+
+if (languageSelect) {
+  languageSelect.addEventListener("change", function (event) {
+    setLanguage(event.target.value);
+  });
 }
 
 modeButtons.forEach((button) => {
@@ -865,12 +1010,15 @@ document.addEventListener("keydown", (event) => {
   renderShortcut();
 });
 
-renderTheme();
-renderKeycapStyle();
-renderFont();
-renderPlatform();
-renderSize();
-renderShowPlus();
-renderSeparatorColor();
-renderMode();
+loadLanguageSet(appState.language).then(function () {
+  renderLanguage();
+  renderTheme();
+  renderKeycapStyle();
+  renderFont();
+  renderPlatform();
+  renderSize();
+  renderShowPlus();
+  renderSeparatorColor();
+  renderMode();
+});
 }());
