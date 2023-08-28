@@ -210,6 +210,26 @@ Run these tests after every code change (or before releasing a new version).
 - No "+" separator
 - Separator color at extreme values (0 and 100)
 
+### Test: language switcher
+
+1. Open index.html in a modern browser.
+2. Change Language to Spanish.
+    - Page title, headings, control labels, preview label, button text, footer text, placeholders, and accessibility labels update to Spanish.
+    - Existing shortcut preview remains unchanged.
+    - All controls keep their current values.
+3. Change Language back to English.
+    - The same text returns to English.
+    - Shortcut preview, selected style, theme, font, platform, separator setting, and size remain unchanged.
+
+### Test: browser locale detection
+
+1. Set the browser's preferred language to Spanish, or temporarily override `navigator.language` / `navigator.languages` in browser dev tools before loading the page.
+    - The page loads in Spanish by default.
+    - The Language selector shows Spanish as the selected language.
+2. Set the browser's preferred language to a non-supported locale and reload.
+    - The page loads in English by default.
+    - The Language selector shows English.
+
 ### Test: edge cases and robustness
 
 **Manual mode with weird input:**
