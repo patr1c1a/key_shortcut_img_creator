@@ -5,6 +5,9 @@ const DEFAULT_LANGUAGE = "en";
 const supportedLanguages = [
   { code: "en", labelKey: "languageEnglish" },
   { code: "es", labelKey: "languageSpanish" },
+  { code: "it", labelKey: "languageItalian" },
+  { code: "ca", labelKey: "languageCatalan" },
+  { code: "pt", labelKey: "languagePortuguese" },
 ];
 const loadedLanguages = {};
 
